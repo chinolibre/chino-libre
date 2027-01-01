@@ -1,0 +1,18 @@
+/* Contribuir. Lo común está en base.css. */
+h1{max-width:12ch}
+ul,ol{padding:0}
+main>section{padding-block:clamp(40px,6vw,80px)}
+main h2{font-size:clamp(30px,4vw,52px);margin-bottom:20px;max-width:18ch}
+main p,.orden{max-width:58ch}
+main p+p,.orden+p{margin-top:14px}
+.hola{display:grid;gap:24px;justify-items:start;padding-block:clamp(12px,3svh,40px) clamp(40px,6vw,80px)}
+.hola p{margin:0}
+.tres{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:min(100%,620px)}
+.tres .pin{font-size:24px;margin-left:8%}
+.dos{display:grid;gap:56px}
+.orden{padding-left:1.4em;display:grid;gap:10px}.orden li::marker{font-weight:680}
+.formas{margin-top:clamp(28px,4vw,44px);list-style:none;display:grid;gap:36px}.formas h3{margin-bottom:6px}
+.formas a{display:inline-flex;align-items:center;min-height:48px}.formas p+p{margin-top:0}.pie-formas{margin-top:44px;color:var(--suave)}
+@media(max-width:639px){.hola .boton{width:100%;padding-inline:20px}}
+@media(min-width:760px){.dos,.formas{grid-template-columns:1fr 1fr;column-gap:6vw}}
+@media(min-width:1000px){h1{font-size:clamp(64px,6vw,104px)}}

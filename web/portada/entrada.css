@@ -1,0 +1,114 @@
+/* La entrada. Lo común está en base.css. */
+/* 1. La entrada */
+.hola{padding-block:clamp(12px,3svh,40px) clamp(48px,8vw,96px);display:grid;gap:clamp(28px,5svh,56px)}
+.dice{display:grid;gap:20px}
+.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,.62fr) minmax(0,1fr);align-items:end;justify-items:center;text-align:center;column-gap:4px}
+.es{font-size:clamp(28px,8.4vw,40px);font-weight:640;font-stretch:108%;letter-spacing:-.025em;line-height:1.1;grid-column:1}
+.es+.es{grid-column:3}
+.es .sig{display:block;font-weight:400;font-stretch:104%;letter-spacing:0;line-height:1.35}
+.tono{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;justify-items:center;grid-column:1;padding-bottom:6px;border-radius:6px;-webkit-tap-highlight-color:transparent}
+.tono:focus-visible{outline:3px solid var(--tinta);outline-offset:4px}
+.conejo+.tono{grid-column:3}
+.tono .han{width:100%;height:auto}
+.curva{width:62%;height:auto;margin-block:2px 8px;fill:none;stroke:var(--tinta);stroke-width:5;stroke-linecap:round}
+.tono .pin{font-size:24px;line-height:1.2;display:flex;align-items:center;gap:7px;margin-left:-31px}
+.sig{color:var(--suave);font-size:17px}
+.conejo{width:100%;max-width:150px;fill:var(--tinta);align-self:center;overflow:visible}
+.oreja{transform-box:fill-box;transform-origin:50% 100%}
+.hueco{fill:var(--fondo)}
+.oir{width:24px;height:24px;flex:none;fill:var(--tinta)}.onda{fill:none;stroke:var(--tinta);stroke-width:2;stroke-linecap:round}
+.tono:hover .sig{color:var(--tinta)}
+
+.ya{display:grid;gap:10px;justify-items:center}.ya .boton{width:100%;min-height:60px;font-size:21px}
+
+/* El juez: qué sonido falló. Lo único con color de la página, y es el de la app: verde lo que salió, rojo tenue lo que no, con ✓ o ✕ (pedido por el autor, 31 de diciembre). */
+.voz .guia{margin-top:18px;max-width:34ch}
+.oido{margin-top:clamp(32px,5vw,72px);display:grid;gap:clamp(18px,3vw,36px)}
+.dicho{display:flex;align-items:center;gap:16px}.dicho .zh{font:700 clamp(64px,18vw,112px)/1 "Trazo Kai","Kaiti SC",KaiTi,serif}.dicho .pin{display:block;font-size:26px;line-height:1.2}
+.piezas{display:grid;grid-template-columns:1fr 1fr 1fr;border-block:2px solid var(--linea)}
+.piezas button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:grid;gap:6px;justify-items:center;padding:clamp(18px,3vw,44px) 2px clamp(14px,2vw,28px);color:var(--c,var(--tinta));transition:color .18s;-webkit-tap-highlight-color:transparent}
+.piezas button+button{border-left:2px solid var(--linea)}
+.piezas button:focus-visible{outline:3px solid var(--tinta);outline-offset:-5px}
+.piezas b{height:1em;font-size:clamp(58px,17.5vw,176px);font-weight:720;font-stretch:104%;letter-spacing:-.05em;line-height:.86;display:grid;place-items:center}
+.piezas svg{width:clamp(76px,22vw,270px);overflow:visible;fill:none;stroke:currentColor;stroke-width:9;stroke-linecap:round}
+.piezas .debe{stroke:currentColor}.piezas .dijo{display:none}.piezas .mal .debe{stroke:var(--apagada)}.piezas .mal .dijo{display:inline}
+.piezas button>span{font-size:17px;color:var(--suave)}.piezas button>span::after{position:absolute;top:8px;right:10px;font-size:19px;font-weight:800;color:var(--c)}
+.piezas .bien{--c:var(--bien)}.piezas .bien>span::after{content:"✓" / ""}
+.piezas .mal{--c:var(--mal)}.piezas .mal>span::after{content:"✕" / ""}
+.piezas .calla{--c:var(--apagada)}
+.piezas .late b{animation:late .42s ease-in-out 3}
+@keyframes late{50%{opacity:.18}}
+.fallo{font-size:clamp(20px,2.4vw,32px);line-height:1.3;min-height:2.6em;max-width:32ch;text-wrap:balance}.fallo b{color:var(--mal);font-weight:680}
+.voz>.nota{margin-top:10px}
+
+/* 2. El algoritmo */
+.voz,.esfuerzo,.lados{padding-block:var(--paso)}
+.grafica{margin-top:clamp(32px,5vw,72px);display:grid;gap:24px}
+.mando label{display:block}
+.mando b{font-weight:680}
+.res{font-size:20px;line-height:1.3}
+.res output{display:block;font-size:clamp(76px,22vw,190px);font-weight:720;font-stretch:108%;letter-spacing:-.055em;line-height:.95;font-variant-numeric:tabular-nums lining-nums}
+.mando .nota{margin-top:14px;max-width:44ch}
+input[type=range]{border:0;color:inherit;appearance:none;-webkit-appearance:none;width:100%;height:56px;background:none;margin:2px 0 10px;cursor:grab;touch-action:pan-y;--v:14%}
+input[type=range]:active{cursor:grabbing}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--tinta),var(--tinta)) 0/var(--v) 100% no-repeat var(--linea)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--linea)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--tinta)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-17px;border-radius:50%;border:0;background:var(--tinta);box-shadow:0 0 0 6px var(--fondo)}
+input[type=range]::-moz-range-thumb{width:40px;height:40px;border-radius:50%;border:0;background:var(--tinta);box-shadow:0 0 0 6px var(--fondo)}
+.campo{display:grid;grid-template-columns:repeat(20,1fr);font:700 min(4.4vw,19px)/1.16 "Trazo Kai","Kaiti SC",KaiTi,serif;text-align:center;color:var(--apagada);contain:content}
+.campo i{font-style:normal;transition:color .18s}
+.campo .si{color:var(--tinta)}
+.campo .tal{color:#8a8a8a}
+
+/* 3. Las cuatro dimensiones: cada carácter se escribe al bajar */
+.lados .guia{margin-top:18px}
+.lados ol{list-style:none;padding:0;display:grid;gap:clamp(56px,16vw,96px) 40px;margin-top:clamp(36px,6vw,80px)}
+.lados li{view-timeline:--lado block}
+.lados li .han{width:min(100%,420px);margin:0 0 6px -4%}
+.lados li p{margin-top:8px;max-width:34ch;color:var(--suave)}
+.lados h3 .pin{color:var(--suave);margin-left:.25em;letter-spacing:0}
+.sombra{fill:var(--apagada)}
+.trazo{fill:none;stroke:var(--tinta);stroke-width:170;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 3}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  :root:not([data-quieta]) .trazo{animation:escribe linear both;animation-timeline:--lado;--tramo:calc(46% / var(--n));animation-range:cover calc(18% + var(--i) * var(--tramo)) cover calc(18% + (var(--i) + 1) * var(--tramo))}
+}}
+@keyframes escribe{from{stroke-dashoffset:1.12}to{stroke-dashoffset:0}}
+
+/* 4. Empezar: la página se da vuelta */
+.empieza{background:var(--tinta);color:var(--fondo);padding-block:clamp(72px,12vw,160px);display:grid;gap:32px;justify-items:start}
+.empieza :focus-visible{outline-color:var(--fondo)}
+.empieza .boton{width:100%;background:var(--fondo);color:var(--tinta)}
+.empieza p{font-size:16px}
+
+/* 5. El café */
+.cafe{padding-block:var(--paso) clamp(56px,8vw,112px);display:grid;gap:20px;justify-items:start}
+.cafe h2{font-size:clamp(30px,4vw,52px)}
+.cafe .guia{max-width:40ch}
+.hueca{color:var(--tinta);min-height:56px;padding-inline:28px;font-size:19px;background:none;border-color:var(--linea)}
+.hueca:disabled{color:var(--suave)}
+
+/* Teléfonos bajos: «Empezar» tiene que verse sin bajar. */
+@media (max-width:639px) and (max-height:760px){.hola{gap:16px;padding-top:4px}.dice{gap:12px}h1{font-size:clamp(34px,10vw,40px)}.tono .han{max-width:88px}.conejo{max-width:64px}.es{font-size:27px}.tono .pin{font-size:22px}.curva{margin-block:0 2px}.ya{gap:6px}.ya .boton{min-height:54px}}
+
+@media (min-width:640px){
+  .empieza .boton{width:auto;min-width:320px}
+  .campo{grid-template-columns:repeat(38,1fr);font-size:min(2.25vw,31px)}
+  .lados ol{grid-template-columns:1fr 1fr}
+}
+@media (min-width:1000px){
+  .voz{display:grid;grid-template-columns:1fr auto;column-gap:4vw}.oido{display:contents}.dicho{grid-area:1/2/3/3;align-self:end}.piezas{grid-area:3/1/4/3;margin-block:40px 24px}.piezas button{padding-block:32px 22px}.piezas button>span{font-size:19px}.piezas button>span::after{top:14px;right:18px;font-size:26px}.fallo{min-height:1.3em;max-width:none}.voz>.nota{grid-column:1/3}
+  h1{font-size:clamp(64px,6.5vw,118px)}
+  .hola{grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:4vw;min-height:calc(100svh - 64px);align-items:center;padding-block:24px 64px}
+  .hola{grid-template-rows:1fr auto auto 1fr}.dice{grid-area:2/1}.par{grid-area:1/2/5/3}.ya{grid-area:3/1;justify-items:start}.ya .boton{width:auto;min-width:260px;min-height:68px;font-size:24px}
+  .dice{gap:32px}.dice .guia{max-width:30ch}
+  .es{font-size:clamp(34px,3.2vw,56px)}
+  .tono .pin{font-size:30px}.sig{font-size:19px}
+  .grafica{grid-template-columns:1fr}
+  .mando{display:grid;grid-template-columns:1fr 1fr;column-gap:6vw;align-items:end}
+  .mando{grid-template-rows:1fr auto auto}.mando label{grid-area:1/1;align-self:end;font-size:24px}.mando input{grid-area:2/1}
+  .mando .res{grid-area:1/2/3/3}#entre{grid-area:3/2;align-self:start}.mando .nota{grid-area:3/1;align-self:start;margin-top:4px}
+  .lados ol{grid-template-columns:repeat(4,1fr)}
+  .lados li:nth-child(2){--d:3%}.lados li:nth-child(3){--d:6%}.lados li:nth-child(4){--d:9%}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}

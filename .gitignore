@@ -1,0 +1,57 @@
+# Voces, modelos, motor y trazos: van en ramas pesados/… (herramientas/pesados.py)
+app/**/*.bin
+app/**/*.wasm
+app/**/*.wav
+app/**/*.mp3
+apk/modelo-ligero/
+# Compilación y claves: nunca al repositorio
+*.p12
+*.pfx
+*.p8
+id_rsa*
+id_ed25519*
+keystore.properties
+credentials*.json
+*.apk
+*.aab
+*.jks
+*.keystore
+*.pem
+*.key
+.env*
+local.properties
+.gradle/
+build/
+apk/android/app/src/main/assets/web/
+node_modules/
+__pycache__/
+# Nada de datos ni audio de personas
+progreso*.json
+*-progreso.json
+chino-[0-9]*.json
+chino-copia-*.json
+chino-prueba-*.json
+chino-usuario-*.json
+diario*.json
+*.webm
+*.ogg
+*.aac
+*.flac
+*.amr
+*.3gp
+*.wav
+*.mp3
+*.m4a
+*.opus
+*.jsonl
+*.jsonl.gz
+*.pt
+*.npz
+*.onnx
+*.tar
+MEMORY.md
+# Capturas que dejan las pruebas
+pruebas/*.png
+# La mudanza de la base: copias con correos y configuración de paso
+mudanza-base/
+servidor/wrangler.mudanza.jsonc

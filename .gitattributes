@@ -1,0 +1,8 @@
+* text=auto eol=lf
+app/** -text
+*.bat text eol=crlf
+*.jar binary
+*.woff2 binary
+app/datos/diccionario.json linguist-generated
+app/datos/palabras.js linguist-generated
+app/datos/moldes.js linguist-generated

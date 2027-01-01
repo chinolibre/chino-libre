@@ -1,0 +1,16 @@
+/* Letras, colores y espacios de todo el sitio: la app, la entrada, Contribuir y la Mesa. Se definen aquí y en ningún otro lado.
+   Blanco y negro. Verde, lo acertado; rojo tenue, lo fallado: solo al responder, y siempre con ✓ o ✕. Un color por tono, sin verde ni rojo (decidido por el autor, 31 de diciembre).
+   Letra española: Encode Sans (OFL). Letra china: «Trazo Kai», con los mismos trazos que la app enseña (gen/letra-pincel.py y gen/letras-app.py). */
+@font-face { font-family: Encode; src: url(fuentes/encode-latin-ext.woff2) format("woff2"); font-weight: 100 900; font-stretch: 75% 125%; font-display: swap; unicode-range: U+100-2BA, U+1E00-1EFF; }
+@font-face { font-family: Encode; src: url(fuentes/encode-latin.woff2) format("woff2"); font-weight: 100 900; font-stretch: 75% 125%; font-display: swap; unicode-range: U+0-FF, U+131, U+2000-206F; }
+:root {
+  color-scheme: light dark;
+  --fondo: light-dark(#ffffff, #000000); --tinta: light-dark(#000000, #ffffff); --suave: light-dark(#545454, #b4b4b4);
+  --linea: light-dark(#b8b8b8, #4a4a4a); --velo: light-dark(#ededed, #1f1f1f); --apagada: light-dark(#d2d2d2, #343434);
+  --bien: light-dark(#0b7a40, #3fcf7f); --bien-fondo: light-dark(#0b7a40, #3fcf7f); --sobre-bien: light-dark(#ffffff, #03170c);
+  --mal: light-dark(#8a3340, #f2b0aa); --mal-fondo: light-dark(#fbeceb, #2a1716); --mal-linea: light-dark(#c99aa0, #8a5652);
+  --tono1: light-dark(#5f4d00, #ffe04d); --tono2: light-dark(#c75300, #ff8f2e); --tono3: light-dark(#0a55cc, #4f97ff); --tono4: light-dark(#a63ad1, #e6b3ff); --tono0: light-dark(#545454, #b4b4b4);
+  --letra: Encode, Verdana, sans-serif; --han: "Trazo Kai", "LXGW WenKai", "Kaiti SC", KaiTi, "Noto Serif SC", serif; --curva: 10px;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

@@ -1,0 +1,36 @@
+/* La parte hablada de las tarjetas. Usa las variables de estilo.css; la duda tiene color propio: no es acierto ni fallo. */
+:root { --duda: light-dark(#7a5a10, #e2bd6b); }
+.voz-caja { width: 100%; max-width: 460px; margin-inline: auto; display: grid; gap: 12px; justify-items: center; text-align: center; }
+.voz-caja .abajo { width: 100%; }
+.zona-decir, .hablada, .voces { width: 100%; } .zona-decir, .hablada, .voces { display: grid; gap: 10px; justify-items: center; }
+.hablada { border-top: 1.5px solid var(--linea); padding-top: 12px; }
+/* Hablar es un micrófono redondo: lleno, lo principal; al abrirse queda en contorno y su halo crece con la voz (--voz, de 0 a 1). El texto de debajo es el del botón. */
+.grabadora { width: 100%; max-width: 360px; display: grid; gap: 10px; justify-items: center; margin-top: 6px; }
+.grabar { width: auto; min-width: 200px; padding: 0 8px; display: grid; place-content: start center; justify-items: center; gap: 16px; background: none !important; border: 0; color: var(--tinta); font-size: 17px; font-weight: 600; font-stretch: 100%; }
+.grabar:disabled { opacity: 1; color: var(--suave); }
+.grabar::before { content: ""; grid-area: 1/1; width: 88px; height: 88px; border-radius: 50%; background: var(--tinta); box-shadow: 0 0 0 calc(var(--voz, 0) * 14px) var(--apagada); transition: box-shadow .1s linear, background .15s; }
+.grabar::after { content: ""; grid-area: 1/1; align-self: center; width: 40px; height: 40px; background: var(--fondo); -webkit-mask: var(--micro) center / contain no-repeat; mask: var(--micro) center / contain no-repeat; --micro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='8.500' y='2' width='7' height='12' rx='3.500'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v4' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.grabar.viva::before { background: var(--fondo); outline: 3px solid var(--tinta); outline-offset: -3px; } .grabar.viva::after { background: var(--tinta); }
+.grabar:disabled::before { background: var(--apagada); } .grabar:active:not(:disabled)::before { scale: .97; }
+/* En una tarjeta ya respondida lo principal es «Seguir»: el micrófono va más pequeño y en contorno. */
+:is(.hablada, .voces, .ejemplo, .menor) .grabar:not(.viva)::before { width: 64px; height: 64px; background: var(--fondo); border: 2px solid var(--tinta); box-sizing: border-box; } :is(.hablada, .voces, .ejemplo, .menor) .grabar:not(.viva)::after { width: 30px; height: 30px; background: var(--tinta); }
+:is(.hablada, .voces, .ejemplo, .menor) .grabar:disabled::before { border-color: var(--apagada); } :is(.hablada, .voces, .ejemplo, .menor) .grabar:disabled::after { background: var(--apagada); }
+@media (prefers-reduced-motion: reduce) { .grabar::before { transition: none; } }
+.nivel { width: 160px; height: 4px; background: var(--velo); border-radius: 2px; overflow: hidden; } .nivel i { display: block; height: 100%; width: 0; background: var(--tinta); } .nivel:not(.carga) { visibility: hidden; margin-top: -10px; }
+.aviso-voz:empty { display: none; }
+.voz-res { width: 100%; max-width: 460px; display: grid; gap: 10px; justify-items: center; text-align: center; } .voz-res:empty { display: none; }
+.duda { color: var(--duda); font-weight: 500; display: grid; gap: 4px; }
+.lectura { font-size: 22px; line-height: 1.35; font-weight: 500; }
+.sonidos { display: grid; gap: 10px; width: 100%; } .sonidos > div { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-block: 1.5px solid var(--linea); } .sonidos > div + div { border-top: 0; margin-top: -10px; }
+.sonido { position: relative; display: grid; justify-items: center; gap: 6px; padding: 16px 4px 12px; font-size: 16px; color: var(--suave); } .sonido + .sonido { border-left: 1.5px solid var(--linea); }
+.sonido b { height: 1em; font-size: clamp(40px, 12vw, 56px); font-weight: 720; letter-spacing: -.04em; line-height: .86; display: grid; place-items: center; } .sonido svg { width: 66px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.sonido.ok b, .sonido.ok::after { color: var(--bien); } .sonido.mal b, .sonido.mal::after { color: var(--mal); } .sonido.duda b, .sonido.duda::after { color: var(--duda); }
+.sonido::after { position: absolute; top: 6px; right: 9px; font-weight: 800; } .sonido.ok::after { content: "✓" / ""; } .sonido.mal::after { content: "✕" / ""; } .sonido.duda::after { content: "?" / ""; }
+.partes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 32px; text-align: start; } .partes > div { display: grid; align-content: start; gap: 2px; } .partes .pinyin { font-size: 24px; }
+.parte { display: flex; justify-content: space-between; gap: 14px; font-size: 17px; } .parte b { font-weight: 700; } .parte.ok b { color: var(--bien); } .parte.duda { color: inherit; font-weight: 400; } .parte.duda b { color: var(--duda); } .parte.mal b { color: var(--mal); }
+.consejos { display: grid; gap: 8px; text-align: start; width: 100%; } .consejo { font-size: 17px; line-height: 1.35; text-wrap: pretty; }
+.curva { width: 100%; } .curva svg { display: block; width: 100%; height: auto; } .curva text { font: 500 16px var(--letra); fill: var(--suave); }
+.curva .pauta { stroke: var(--linea); stroke-width: 1; } .curva .corte { stroke: var(--suave); stroke-width: 1; }
+.curva path { fill: none; stroke-linecap: round; stroke-linejoin: round; } .curva path.mia { stroke: var(--tinta); stroke-width: 5; } .curva path.modelo { stroke: var(--suave); stroke-width: 3; stroke-dasharray: 7 6; }
+.curva i { display: inline-block; width: 26px; vertical-align: middle; margin-inline: 12px 6px; border-top: 4px solid var(--tinta); } .curva i.modelo { border-top: 3px dashed var(--suave); }
+@media (max-height: 700px) { .voz-caja { gap: 8px; } .grabar { min-height: 52px; } .lectura { font-size: 20px; } }

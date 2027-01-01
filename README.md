@@ -1,0 +1,35 @@
+# Chino libre, la página
+
+App de repetición espaciada, en español, para aprender chino mandarín: escuchar, decir, leer y escribir. Aquí está lo que se ve: la presentación y la app, para trabajar en su diseño.
+
+## Abrirla en tu computador
+
+Hace falta Git y Python 3.10 o más nuevo. No hay nada que compilar.
+
+```bash
+git clone --single-branch https://github.com/chinolibre/chino-libre.git && cd chino-libre
+python3 herramientas/pesados.py traer   # voces y dibujos de los trazos: unos 153 MB, una sola vez
+python3 web/ver.py                      # http://localhost:8000
+```
+
+Cambia un archivo, guarda y recarga.
+
+## Dónde está cada cosa
+
+| Carpeta | Qué es |
+|---|---|
+| `web/portada/` | La presentación (`index.html`, `entrada.css`) y la página «Contribuir» (`contribuir.html`, `contribuir.css`) |
+| `app/comun.css` | Letras, colores y espacios de todo el sitio. Se definen aquí y en ningún otro lado |
+| `app/estilo.css`, `app/tarjetas.css`, `app/pronunciacion/modulo.css` | La app, las tarjetas y la parte hablada |
+| `app/*.js` | Las pantallas. El HTML de la app lo dibuja el JavaScript: sobre todo `paginas.js`, `practica.js` y `tarjetas.js` |
+| `app/datos/` | El contenido. Se genera en otro repositorio: no se edita aquí |
+
+## Qué no está
+
+- **El juez de pronunciación.** Falta aclarar si los datos con que se entrenó permiten repartirlo. Sin él, la app avisa que va sin la parte hablada y sigue con lo demás.
+- **Las cuentas, el servidor y la Mesa de escucha.** «Iniciar sesión» abre la app sin pedir nada, y los enlaces a la Mesa y a la política de privacidad muestran un aviso.
+- **La app de Android.** Se pone al día cuando termine el diseño.
+
+## Licencia
+
+El código y los textos propios, [MIT](LICENSE). Las voces, las letras, los dibujos y los datos de otros conservan la suya: [LICENCIAS.md](LICENCIAS.md).

@@ -1,0 +1,34 @@
+/* Lo común de las páginas públicas. Las letras y los colores salen de app/comun.css, los mismos de la app; estas páginas van siempre en negro (data-theme en <html>).
+   La letra china de aquí es un recorte de «Trazo Kai» con los caracteres que se usan, en grueso. Créditos en creditos.txt. */
+@font-face{font-family:"Trazo Kai";src:url(kai-700.woff2) format("woff2");font-weight:700;font-display:block}
+
+:root{--margen:max(20px,5vw);--paso:clamp(88px,15vw,208px)}
+
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--fondo);color:var(--tinta);font:400 19px/1.45 Encode,Verdana,sans-serif;font-stretch:104%;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:720;font-stretch:112%;letter-spacing:-.035em;line-height:1;text-wrap:balance}
+h1{font-size:clamp(38px,11.3vw,72px)}
+h2{font-size:clamp(38px,7.2vw,96px);max-width:15ch}
+h2{scroll-margin-top:80px}
+h3{font-size:26px;font-weight:680;font-stretch:110%;letter-spacing:-.02em;line-height:1.15}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:4px;border-radius:4px}
+section,header,footer{padding-inline:max(var(--margen),env(safe-area-inset-left)) max(var(--margen),env(safe-area-inset-right))}
+.guia{font-size:clamp(20px,2vw,26px);line-height:1.38;text-wrap:pretty}
+.nota{font-size:15px;color:var(--suave)}
+.pin{font-weight:500}
+.han{display:block;fill:var(--tinta)}
+
+header{display:flex;justify-content:space-between;align-items:center;height:64px;position:sticky;top:0;z-index:2;background:var(--fondo)}
+header a{display:inline-flex;align-items:center;min-height:48px;text-decoration:none}
+.marca{font-weight:720;font-stretch:112%;letter-spacing:-.02em}
+.entrar{font-weight:560;font-size:17px;text-decoration:underline}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:72px;padding:0 48px;border-radius:12px;border:2px solid transparent;font:680 24px/1 Encode,Verdana,sans-serif;font-stretch:110%;letter-spacing:-.01em;text-decoration:none;background:var(--tinta);color:var(--fondo);transition:transform .12s}
+.boton:active{transform:scale(.98)}
+footer{display:flex;flex-wrap:wrap;gap:4px 28px;padding-block:20px max(28px,env(safe-area-inset-bottom));font-size:16px}
+footer a{min-height:48px;display:inline-flex;align-items:center}
+
+/* Solo al armar con --prueba: enseña lo que falta decidir. */
+.prueba [data-borrador]{outline:2px dashed #f0b429;outline-offset:8px}
