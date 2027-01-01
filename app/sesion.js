@@ -100,6 +100,8 @@ const Sesion = (() => {
     const n = sinEscribir(hablar) ? PRIMERAS : Math.max(2, N.e.ajustes.pila || 12), abiertas = N.pila(ahora, hablar).length;
     return abiertas <= Math.round(n * 0.8) ? caben(ahora, n - abiertas, hablar) : 0;
   }
+  // Con la pila corta, las que completan un bloque mientras todo lo abierto espera su separación. La cuentan armar y plan: si plan no la contara, la pantalla diría «hecho» a los cuatro minutos.
+  const relleno = (ahora, hablar) => sinEscribir(hablar) ? caben(ahora, MINIMO, hablar) : 0;
   // Holgura: en un día largo la pila puede estar llena de palabras que solo esperan su separación. Antes que adelantar repasos, que rinden menos,
   // entran más, hasta el doble de la pila. Solo tras 20 minutos de práctica: en un día corto, abrir más dejaría sin cerrar lo de hoy.
   function holgura(ahora = Date.now(), hablar = true) {
@@ -271,7 +273,7 @@ const Sesion = (() => {
     if (ampliar && t < tope) entrar(2 * Math.max(2, e.ajustes.pila || 12) - N.pila(ahora, hablar).length - nuevas.length, tope + costoNueva() / 2);
     if (items.length + nuevas.length < MINIMO) meter(f.flojos, tope);
     // Con la pila corta del comienzo, lo abierto puede estar todo esperando su separación: entra alguna más, para que el rato no se corte.
-    if (sinEscribir(hablar)) entrar(Math.min(MINIMO - items.length - nuevas.length, caben(ahora, MINIMO, hablar) - nuevas.length), Infinity);
+    if (sinEscribir(hablar)) entrar(Math.min(MINIMO - items.length - nuevas.length, relleno(ahora, hablar) - nuevas.length), Infinity);
     if (items.length + nuevas.length < MINIMO) for (const x of [...normales, ...conf, ...abren]) { if (items.length + nuevas.length >= MINIMO) break; if (libre(x)) { items.push(x); ocupar(x); t += duracion(x); } }
     if (I.tocadas.size) N.guardar({});
     return ordenar(items, nuevas);
@@ -349,7 +351,7 @@ const Sesion = (() => {
     if (Empalme.activo) I.completar(ahora);
     const sugerido = o.listo ? o.min : null, f = fuentes(ahora, { hablar }), esp = N.espera(ahora);
     const hayCola = I.hayLista(ahora); // las que solo esperan a una parecida no cuentan: no se pueden abrir hoy
-    const nuevo = f.cierres.length > 0 || f.dePila.length > 0 || f.viejas.length > 0 || f.unidades.length > 0 || f.habilidades.length > 0 || f.traidas.length > 0 || (hayCola && (cupoNuevas(ahora, hablar) > 0 || holgura(ahora, hablar) > 0));
+    const nuevo = f.cierres.length > 0 || f.dePila.length > 0 || f.viejas.length > 0 || f.unidades.length > 0 || f.habilidades.length > 0 || f.traidas.length > 0 || (hayCola && (cupoNuevas(ahora, hablar) > 0 || holgura(ahora, hablar) > 0 || relleno(ahora, hablar) > 0));
     const fase = f.due.length ? "cola" : nuevo ? "nuevo" : f.adelantos.length ? "adelanto" : hayCola && e.ajustes.nivel !== "mantener" && !caben(ahora, 1, hablar) ? "ampliar" : esp.n ? "espera" : "nada";
     const adelantos = f.adelantos.length, atraso = Math.round(suma(f.due, duracion));
     return {

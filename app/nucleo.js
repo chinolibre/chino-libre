@@ -621,8 +621,17 @@ const Nucleo = (() => {
   // La voz es la excepción: una vez intentada, aunque no saliera, deja pasar a la escritura. Si no, a quien el juez le acepta poco casi nunca le tocaba escribir.
   // hablar: false cuando se estudia en silencio. Decir va antes que escribir, pero quien no puede hablar no se queda sin escritura:
   // lo que lleva al menos una noche esperando su turno de voz abre el carácter, y la voz queda pendiente para cuando se pueda.
+  // Quien empieza dice sus tres primeras palabras en la misma sesión, sin esperar a que su significado salga bien otra vez: si no, el primer día no hablaba nadie con diez minutos.
+  // Solo al principio: con siete palabras empezadas ya no, así que no toca a quien estudió en silencio ni a quien llegó sabiendo. Tampoco a la que ya sabía ni a la que hoy falló tres veces.
+  const DICE_YA = 3;
+  function estrenaVoz() {
+    let dichas = 0, vistas = 0;
+    for (const k in e.cartas) if (k[1] === "~" && (k[0] === "p" ? ++dichas >= DICE_YA : k[0] === "s" && ++vistas > 2 * DICE_YA)) return false;
+    return vistas > 0;
+  }
   function apertura(w, ahora, hablar = true) {
     const ks = claves(w).filter(cabeAqui), h = hoy(ahora);
+    if (hablar && !w.sabia && e.cartas[ks[0].k] && (h.c[ks[0].k] || [0])[0] !== 2 && estrenaVoz()) { const voz = ks.find((x) => x.dim === "p" && !e.cartas[x.k] && !aparcada(x.k, ahora)); if (voz) return voz; }
     const porCerrar = (x) => h.c[x.k] && h.c[x.k][0] !== 1;
     if (ks.some((x) => x.dim !== "p" && porCerrar(x))) return null;
     const s = ks.filter((x) => x.dim === "s"), abiertas = s.filter((x) => e.cartas[x.k]);

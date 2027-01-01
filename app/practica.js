@@ -148,6 +148,7 @@ const Practica = (() => {
       if (!v) return empezar({ hablar: false, sigue: true });
       const b = ev.currentTarget; b.disabled = true; nota.textContent = "Abriendo el micrófono… Si la página se recarga al dar el permiso, toca «Empezar» otra vez.";
       try { await Empalme.permiso(); } catch (x) { if (b.isConnected) { b.disabled = false; nota.textContent = x.message; } return; }
+      Empalme.preparar(); // dijo que puede hablar: el juez carga mientras ve las primeras palabras, no cuando ya le toca decirlas
       if (b.isConnected) empezar({ hablar: true, sigue: true });
     };
     $("marco").hidden = true;
