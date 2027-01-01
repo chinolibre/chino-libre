@@ -233,8 +233,8 @@ const Componentes = (() => {
   function elegirFrase(x) {
     const m = x.u, c = x.carta || N.e.cartas[x.k];
     if (x.fr == null || !m.frases[x.fr]) { // la frase queda fija en el ítem: el repaso del mismo bloque corrige la misma
-      const sirven = m.frases.map((f, i) => i).filter((i) => N.sirve(m.frases[i].fichas)), de = sirven.length ? sirven : m.frases.map((f, i) => i);
-      x.fr = de[(c ? c.r : 0) % de.length];
+      const de = N.legibles(m.frases, (f) => f.fichas.split(" "));
+      x.fr = m.frases.indexOf(de[(c ? c.r : 0) % de.length]);
     }
     return m.frases[x.fr];
   }
@@ -284,7 +284,7 @@ const Componentes = (() => {
       [seguir(() => U.nota(x, n, t, { olvido: segunda }), true)]);
       if (voz) { if (j.ref.join(" ") === f.fichas) decir(voz); T.r = () => decir(voz); } // otro orden válido no tiene audio propio: no suena solo uno distinto del que se ve
     };
-    const a = armador([...fichas.map((t) => ({ t })), ...(f.trampas || "").split(" ").filter(Boolean).map((t) => ({ t, trampa: true }))], comprobar);
+    const a = armador([...fichas.map((t) => ({ t })), ...(f.trampas || "").split(" ").filter((t) => t && N.seLee(t)).map((t) => ({ t, trampa: true }))], comprobar);
     U.poner([el("p", { clase: "rotulo" }, (nuevo ? "Frase nueva · " : "") + m.titulo), el("p", { clase: "sentido" }, f.situacion),
       nuevo ? el("p", { clase: "patron-molde", lang: "zh" }, m.patron) : null,
       ajenas.length ? el("p", { clase: "chico suave" }, "Pieza nueva: ", ajenas.flatMap(([t, es], i) => [i ? "; " : null, zh(t), ", " + es])) : null,
@@ -308,7 +308,7 @@ const Componentes = (() => {
   function elegirError(x) {
     const r = x.u, c = x.carta || N.e.cartas[x.k], veces = c ? c.r : 0;
     if (x.fr == null || !r.frases[x.fr]) {
-      const leen = N.legibles(r), de = leen.length ? leen : r.frases, azar = (f) => [...(r.id + Math.floor(veces / de.length) + f.bien)].reduce((h, t) => (h * 31 + t.codePointAt(0)) % 1000003, 7);
+      const de = N.legibles(r.frases, N.piezasError), azar = (f) => [...(r.id + Math.floor(veces / de.length) + f.bien)].reduce((h, t) => (h * 31 + t.codePointAt(0)) % 1000003, 7);
       const primera = de.find((f) => f.tipo !== "nada") || de[0], resto = de.filter((f) => f !== primera).sort((a, b) => azar(a) - azar(b)), fila = [primera, ...resto];
       x.fr = r.frases.indexOf(fila[veces % fila.length]);
     }
@@ -327,7 +327,7 @@ const Componentes = (() => {
     const r = x.u, f = elegirError(x);
     // La primera vez, la regla y una frase bien dicha, distinta de la que se va a preguntar. Después, a buscar.
     if (!x.carta && !N.e.cartas[x.k] && !x.repaso && !x.vista) {
-      x.vista = true; const m = r.frases.find((y) => y !== f && y.tipo !== "nada") || r.frases.find((y) => y !== f) || f, fichas = m.bien.split(" "), q = m.p.split(" "), suena = oirFrase(fichas, q), sigue = () => { U.presentado(); verError(x); };
+      x.vista = true; const otras = r.frases.filter((y) => y !== f), leen = otras.length ? N.legibles(otras, N.piezasError) : [f], m = leen.find((y) => y.tipo !== "nada") || leen[0], fichas = m.bien.split(" "), q = m.p.split(" "), suena = oirFrase(fichas, q), sigue = () => { U.presentado(); verError(x); };
       U.poner([el("p", { clase: "rotulo" }, "Regla nueva"), el("h2", {}, r.regla), el("p", { clase: "idea" }, r.idea), conPinyin(fichas, q), el("p", { clase: "sentido" }, m.es), suena ? boton("Oír la frase", () => decir(suena), "liga") : null], [seguir(sigue)]);
       if (suena) { decir(suena); T.r = () => decir(suena); }
       return;

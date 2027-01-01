@@ -221,8 +221,8 @@
     if (self.CuentaWeb && !hay("web-comienzo")) {
       registro(v, p);
       if (p && !hay("web-tareas")) { const t = CuentaWeb.tareas(), m = t && p.querySelector(".arranque .mas"); if (m) m.after(t); } // antes de pintar y sin preguntar al servidor: Hoy no se mueve
-      if (p && !p.hidden && !hay("cuenta-aviso")) { const a = CuentaWeb.aviso(); if (a) { const d = nodo("div", "", "cuerpo"); d.append(a); CuentaWeb.vencida() ? p.before(d) : p.after(d); } }
-      if (p && !hay("cuenta-registro")) enGlobo(p); // una sesión cerrada se dice antes que nada
+      if (p && !p.hidden && !hay("cuenta-aviso")) { const a = CuentaWeb.aviso(); if (a) { const d = nodo("div", "", "cuerpo"); d.append(a); CuentaWeb.vencida() ? p.before(d) : p.after(d); } } // una sesión cerrada se dice antes que nada
+      if (p && !hay("cuenta-registro")) enGlobo(p);
     }
     versiones();
   }

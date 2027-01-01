@@ -240,7 +240,7 @@ const Paginas = (() => {
     const borrar = boton("Eliminar", () => pide.replaceChildren(el("p", { estilo: "flex:1 1 200px" }, "Se pierde su progreso."), boton("Sí, eliminar", () => { N.quitar(w.id); cerrar(); }, "fuerte"), boton("No", () => pide.replaceChildren(...acciones))));
     const acciones = [boton(w.pausa ? "Reanudar" : "Pausar", (ev) => { w.pausa = !w.pausa; N.tocar(w); ev.currentTarget.textContent = w.pausa ? "Reanudar" : "Pausar"; }), N.empezada(w) || w.pausa ? null : boton("Que entre primero", (ev) => { const b = ev.currentTarget; N.adelantar(w.id); b.disabled = true; const x = N.interno.frena(w); b.textContent = "Pasó al frente de la fila"; if (x) pide.append(el("p", { clase: "chico suave" }, "Espera un poco: se parece a ", el("span", { clase: "han", lang: "zh" }, x.h), ", que todavía estás aprendiendo.")); }), borrar].filter(Boolean);
     pide.replaceChildren(...acciones);
-    d.replaceChildren(el("div", {}, el("div", { clase: "tarjeta" }, casillas(w.h, w.p), sonido(w)),
+    d.replaceChildren(el("div", {}, el("div", { clase: "tarjeta" }, casillas(w.h, w.p), sonido(w), reporte(w)),
       w.escena ? el("p", { clase: "suave" }, "Tema: " + w.escena + ".") : null,
       // Lo que dijo antes que conocía y todavía no ha confirmado se puede desdecir; lo que no ha empezado se puede dar por sabido, solo en su significado.
       !N.empezada(w) && !gram ? boton("Ya la sabía", () => { Sabidas.yaSabia(w); ficha(i, alCerrar); }) : N.clasificable(w) && N.empezada(w) ? boton("En realidad no la sé", () => { N.declarar(w, "nueva"); ficha(i, alCerrar); }) : null,

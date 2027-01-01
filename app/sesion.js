@@ -101,7 +101,9 @@ const Sesion = (() => {
     return abiertas <= Math.round(n * 0.8) ? caben(ahora, n - abiertas, hablar) : 0;
   }
   // Con la pila corta, las que completan un bloque mientras todo lo abierto espera su separación. La cuentan armar y plan: si plan no la contara, la pantalla diría «hecho» a los cuatro minutos.
-  const relleno = (ahora, hablar) => sinEscribir(hablar) ? caben(ahora, MINIMO, hablar) : 0;
+  // El primer día, igual: no hay repasos de antes ni, todavía, gramática que se pueda leer. Hasta el doble de la pila.
+  const primerDia = (ahora) => { const f = N.e.registro[0]; return !f || diaEstudio(f[0]) === diaEstudio(ahora); };
+  const relleno = (ahora, hablar) => { const n = sinEscribir(hablar) || primerDia(ahora) ? Math.min(MINIMO, 2 * Math.max(2, N.e.ajustes.pila || 12) - N.pila(ahora, hablar).length) : 0; return n > 0 ? caben(ahora, n, hablar) : 0; };
   // Holgura: en un día largo la pila puede estar llena de palabras que solo esperan su separación. Antes que adelantar repasos, que rinden menos,
   // entran más, hasta el doble de la pila. Solo tras 20 minutos de práctica: en un día corto, abrir más dejaría sin cerrar lo de hoy.
   function holgura(ahora = Date.now(), hablar = true) {
@@ -273,7 +275,7 @@ const Sesion = (() => {
     if (ampliar && t < tope) entrar(2 * Math.max(2, e.ajustes.pila || 12) - N.pila(ahora, hablar).length - nuevas.length, tope + costoNueva() / 2);
     if (items.length + nuevas.length < MINIMO) meter(f.flojos, tope);
     // Con la pila corta del comienzo, lo abierto puede estar todo esperando su separación: entra alguna más, para que el rato no se corte.
-    if (sinEscribir(hablar)) entrar(Math.min(MINIMO - items.length - nuevas.length, relleno(ahora, hablar) - nuevas.length), Infinity);
+    if (relleno(ahora, hablar)) entrar(Math.min(MINIMO - items.length - nuevas.length, relleno(ahora, hablar) - nuevas.length), Infinity);
     if (items.length + nuevas.length < MINIMO) for (const x of [...normales, ...conf, ...abren]) { if (items.length + nuevas.length >= MINIMO) break; if (libre(x)) { items.push(x); ocupar(x); t += duracion(x); } }
     if (I.tocadas.size) N.guardar({});
     return ordenar(items, nuevas);

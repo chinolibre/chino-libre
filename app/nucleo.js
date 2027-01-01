@@ -25,7 +25,7 @@ const Nucleo = (() => {
   // Lo que la persona declara al cargar una palabra: es un punto de partida, no una prueba. Cada dimensión se confirma dos veces.
   const PARTIDA = { conocida: 7, dominada: 30 }; // días de memoria que se le suponen
   const CONFIRMAR = 2, ENTRE = 7;                // confirmaciones, y días como mucho entre la primera y la segunda
-  const SIEMBRA = 15;                            // versión de la siembra: 1, las escenas; 2, viaje, HSK, economía y tecnología, con la fila en su orden; 3, 才 y 又; 4, el resto de HSK 3 y la primera parte de HSK 4; 5, el resto de HSK 4; 6 a 8, tres partes de HSK 5; 9, la primera parte de HSK 6 y la jerga de economía; 10, la segunda parte de HSK 6; 11, 第三 y los números delante, con el viaje; 14 y 15, revisión de los textos ya guardados
+  const SIEMBRA = 16;                            // versión de la siembra: 1, las escenas; 2, viaje, HSK, economía y tecnología, con la fila en su orden; 3, 才 y 又; 4, el resto de HSK 3 y la primera parte de HSK 4; 5, el resto de HSK 4; 6 a 8, tres partes de HSK 5; 9, la primera parte de HSK 6 y la jerga de economía; 10, la segunda parte de HSK 6; 11, 第三 y los números delante, con el viaje; 14 y 15, revisión de los textos ya guardados; 16, las frases fáciles de gramática
   const ABRE = { m: 1, q: 2, f: 1, d: 1, r: 1 }; // contrastes, pares, moldes, duelos y reglas nuevos por cada diez minutos de práctica del día
   // Cierre del día: lo nuevo o fallado pide un acierto separado; repetir enseguida casi no deja memoria.
   const SEP_TARJETAS = 20, SEP_MIN = 5, FALLOS_DIA = 3;
@@ -638,7 +638,7 @@ const Nucleo = (() => {
     if (!abiertas.length || (e.cartas[abiertas[0].k].s < 1 && !h.c[abiertas[0].k])) return null;
     const c0 = e.cartas[abiertas[0].k], sinVoz = !hablar && (c0.r > 1 || diasEntre(c0.u, ahora) > 0);
     for (const d of sinVoz ? ["e", "c"] : ["e", "p", "c"]) { const x = ks.find((y) => y.dim === d && !e.cartas[y.k] && !aparcada(y.k, ahora)); if (x) return x; }
-    if (abiertas.length < s.length && !ks.some(porCerrar) && abiertas.every((x) => e.cartas[x.k].s >= USO_ESTABLE && !e.cartas[x.k].v)) return s.find((x) => !e.cartas[x.k]);
+    if (abiertas.length < s.length && !ks.some(porCerrar) && abiertas.every((x) => e.cartas[x.k].s >= USO_ESTABLE && !e.cartas[x.k].v)) return s.find((x) => !e.cartas[x.k] && abrible(w, x.uso)) || null;
     return null;
   }
 
@@ -709,10 +709,13 @@ const Nucleo = (() => {
   }
   // Las palabras de la fila que pueden entrar ya, en orden. La que espera a una parecida guarda el turno: otra que también choque con ella no se le adelanta,
   // porque al entrar volvería a cerrarle el paso.
+  // La de gramática que espera a que se lean sus frases solo detiene a la que suena igual que ella: entre homófonas va antes la más usada (在 y luego 再).
   function* listas(ahora = Date.now()) {
-    const t = tiernas(), turno = [];
+    const t = tiernas(), turno = [], esperan = [];
     for (const i of e.cola) {
       const w = e.palabras[i]; if (!w || w.pausa || empezada(w) || pospuesta(w, ahora) || (e.sabidas && Sabidas.espera(i))) continue;
+      if (!abrible(w, w.usos[0])) { esperan.push(w); continue; }
+      if (esperan.some((v) => v.p === w.p)) { turno.push(w); continue; }
       if (frena(w, t, ahora)) turno.push(w); else if (vencida(w, ahora) || !turno.some((v) => chocan(v, w))) yield w;
     }
   }
@@ -762,22 +765,61 @@ const Nucleo = (() => {
     }
     return sabidas.has(h);
   }
-  // Una pieza de varias palabras (在银行, 等朋友) es conocida si lo son las palabras que la forman.
-  const seSabe = (t) => conocida(t) || [...t].some((_, i, c) => i > 0 && conocida(c.slice(0, i).join("")) && seSabe(c.slice(i).join("")));
-  // Quien empezó de cero, hasta sus primeras NOVATO palabras: arma frases y busca errores solo con piezas que ya recordó en un repaso aparte,
-  // oye primero los tonos, y calca cada carácter antes de escribirlo de memoria.
+  // Quien empezó de cero, hasta sus primeras NOVATO palabras, oye primero los tonos y calca cada carácter antes de escribirlo de memoria.
   const NOVATO = 150;
   const novato = () => !!(e.examen && e.examen.cero) && deFoto("novato", () => { let n = 0; for (const k in e.cartas) if (k[0] === "s" && ++n >= NOVATO) return ["no"]; return ["si"]; })[0] === "si";
-  // Lo que no está en el mazo (北京, 张) no se puede haber estudiado: vale si es de las básicas.
-  function repasada(h) {
-    const ws = deFoto("porHan", () => { const m = new Map(); for (const w of Object.values(e.palabras)) m.has(w.h) ? m.get(w.h).push(w) : m.set(w.h, [w]); return m; }).get(h);
-    return ws ? ws.some((w) => empezada(w) && paso(w).repasada) : BAS.includes(h);
+  // ---------- Qué frases se pueden leer ----------
+  // Un ejercicio de gramática solo usa palabras que la persona ya sabe (decidido por el autor, 1 de enero): carácter, escucha y significado, cada uno recordado una vez
+  // días después. Pronunciarla no cuenta. Carácter es leerlo: la tarjeta de significado lo muestra solo, sin pinyin, así que un mismo acierto prueba los dos.
+  // Si lo último que respondió en una de las dos fue un fallo, deja de contar hasta que acierte. Lo que ya sabía al llegar cuenta: lo declarado, lo que
+  // comprobó sin fallarlo y lo que el examen de nivel da casi por seguro.
+  // Lo que no está en el mazo no se puede haber estudiado: un cuantificador se sabe con un par acertado dos veces, y 北京 o 上海 se dan por sabidos.
+  // Días después: otro día de estudio, uno o más. Con dos, quien la acertaba al día siguiente quedaba peor: no se le volvía a preguntar en dos semanas y sus frases esperaban.
+  // Con siete no sale ninguna en seis semanas. Exigir además escribirla, con siete minutos al día, retrasa la primera del día 12 al 16 y deja un tercio de las frases (simulado).
+  const DESPUES = 1;
+  const sabida = (w) => {
+    if (!empezada(w)) return !!e.sabidas && Sabidas.espera(w.id);
+    if (declarada(w) || llegoSabida(w)) return true;
+    const ks = claves(w), { lejos, fallo } = veces();
+    return ks.every((x, i) => {
+      if (i && x.dim !== "e") return true; // el primero es el significado de su primer uso; una gramatical solo tiene ese
+      const c = e.cartas[x.k]; if (!c || c.q || fallo.has(x.k)) return false;
+      const a = lejos.get(x.k); return a ? a[1] : c.r - c.l >= 2; // sin filas suyas en el registro: lo que diga su tarjeta
+    });
+  };
+  const porHan = () => deFoto("porHan", () => { const m = new Map(); for (const w of Object.values(e.palabras)) m.has(w.h) ? m.get(w.h).push(w) : m.set(w.h, [w]); return m; });
+  const sabe = (h) => { const m = deFoto("sabe", () => new Map()); if (!m.has(h)) m.set(h, mirar(h)); return m.get(h); };
+  function mirar(h) {
+    const ws = porHan().get(h); if (ws) return ws.some(sabida);
+    const cl = porCLA.get(h); return cl ? cl.pares.some((p) => { const c = e.cartas["q~" + h + "~" + p.h]; return !!c && c.r - c.l >= 2; }) : BAS.includes(h);
   }
-  const seLee = (t) => repasada(t) || [...t].some((_, i, c) => i > 0 && repasada(c.slice(0, i).join("")) && seLee(c.slice(i).join("")));
-  // Una frase sirve si trae como mucho una pieza desconocida; para el novato, ninguna.
-  const sirve = (fichas) => { const xs = fichas.split(" "); return novato() ? xs.every(seLee) : xs.filter((t) => !conocida(t)).length <= 1; };
-  // Las frases de una regla que se pueden leer: como mucho una pieza desconocida.
-  const legibles = (r) => r.frases.filter((f) => novato() ? sirve(f.mal) : f.mal.split(" ").filter((t) => !seSabe(t)).length <= 1);
+  // Una pieza que no es palabra del mazo (在银行, 等朋友) se corta en las más largas que sí lo son, y se lee si se saben todas. propia: la que se está preguntando.
+  const esPalabra = (h) => porHan().has(h) || porCLA.has(h) || BAS.includes(h), cortes = new Map();
+  function cortar(t) {
+    if (!cortes.has(t)) { const c = [...t], out = []; for (let i = 0; i < c.length;) { let n = Math.min(6, c.length - i); while (n > 1 && !esPalabra(c.slice(i, i + n).join(""))) n--; out.push(c.slice(i, i += n).join("")); } cortes.set(t, out); }
+    return cortes.get(t);
+  }
+  const seLee = (t, propia) => t === propia || (esPalabra(t) ? sabe(t) : cortar(t).every((x) => x === propia || sabe(x)));
+  const faltan = (piezas, propia = null) => new Set(piezas.filter((t) => !seLee(t, propia))).size;
+  // Las frases de una lista que se leen enteras. Si ninguna, las que menos piezas desconocidas traen: una tarjeta ya abierta no se queda sin salir.
+  const legibles = (frases, piezas, propia) => { const n = frases.map((f) => faltan(piezas(f), propia)), m = Math.min(...n); return frases.filter((_, i) => n[i] === m); };
+  const enteras = (frases, piezas, propia) => frases.filter((f) => !faltan(piezas(f), propia));
+  const FICHAS = (f) => f.fichas.split(" "), ERROR = (f) => (f.mal + " " + f.bien).split(" "); // de una regla, lo que se busca y lo que se enseña al corregir
+  // Una frase con hueco, en palabras: el corte ya viene en su pinyin. Sin pinyin, lo que queda entre signos, que se corta como una pieza.
+  const cortadas = new Map();
+  function palabrasDe(f) {
+    if (!cortadas.has(f)) {
+      const s = FRASES[f] && Pinyin.deFrase(f, FRASES[f].split(" ")); let out = f.match(/\p{Script=Han}+/gu) || [], k = 0;
+      if (s) { const cs = out.join(""); out = []; for (const c of cs) { const x = s[k++]; if (!x || x.inicio || !out.length) out.push(c); else out[out.length - 1] += c; } }
+      cortadas.set(f, out);
+    }
+    return cortadas.get(f);
+  }
+  const leen = (...x) => foto(() => legibles(...x)); // para las pantallas
+  const PIDE = 2; // con dos frases, la que presenta y la que pregunta son distintas
+  const frasesDe = (w, uso) => leen(uso.frases, (f) => palabrasDe(f[0].replace("□", w.h)), w.h);
+  // Una palabra de gramática entra cuando se leen dos frases suyas; cada uso, cuando se leen dos de ese uso. Las demás palabras no traen frases con hueco.
+  const abrible = (w, uso) => w.tipo !== "gramatical" || foto(() => enteras(uso.frases, (f) => palabrasDe(f[0].replace("□", w.h)), w.h).length) >= Math.min(PIDE, uso.frases.length);
   const abiertasHoy = (d, ahora) => e.abre && e.abre.dia === diaEstudio(ahora) ? e.abre[d] || 0 : 0;
   // Sin tope por día: el cupo de unidades nuevas crece con lo practicado hoy.
   function segHoy(ahora = Date.now()) { const d = diaEstudio(ahora), reg = e.registro; let s = 0; for (let i = reg.length - 1; i >= 0 && diaEstudio(reg[i][0]) === d; i--) s += reg[i][3] || 0; return s; }
@@ -829,7 +871,7 @@ const Nucleo = (() => {
     return null;
   }
   // Duelos: dos palabras que se confunden y que ya están firmes por separado. Se enfrentan entonces y no antes: mientras una está tierna, verlas juntas las mezcla.
-  // Primero las parejas que más han fallado. Las que suenan igual solo entran si hay frase para distinguirlas (lo decide Duelo.puede).
+  // Primero las parejas que más han fallado. Las que suenan igual solo entran si hay frase para distinguirlas, y cuando esa frase se lee entera (lo decide Duelo.lee).
   function duelosPorAbrir(cuantos, ahora = Date.now()) {
     if (typeof Duelo === "undefined") return [];
     const firmes = activas().filter((w) => consolidada(w)), porPlano = new Map(), porH = new Map(), vistos = new Set(), out = [];
@@ -848,7 +890,7 @@ const Nucleo = (() => {
     }
     out.sort((x, y) => y.f - x.f);
     const sirven = [];
-    for (const x of out) { if (sirven.length >= cuantos) break; const u = unidad(x.k); if (u && Duelo.puede(u)) sirven.push({ k: x.k, dim: "d", u, abre: true }); }
+    for (const x of out) { if (sirven.length >= cuantos) break; const u = unidad(x.k); if (u && Duelo.lee(u)) sirven.push({ k: x.k, dim: "d", u, abre: true }); }
     return sirven;
   }
   // Vencidas o que abren hoy. Las que abren no tienen carta; las pruebas de dominio nunca la tendrán.
@@ -867,7 +909,7 @@ const Nucleo = (() => {
     let n = cupoAbre("q", ahora) - abiertasHoy("q", ahora);
     for (let i = 0; n > 0 && i < 8; i++) for (const cl of CLA) {
       const par = cl.pares[i], k = par && "q~" + cl.h + "~" + par.h;
-      if (n > 0 && par && !hay(k) && !e.traer[k] && conocida(par.h)) { out.push({ k, dim: "q", u: { cl, par }, abre: true }); n--; }
+      if (n > 0 && par && !hay(k) && !e.traer[k] && sabe(par.h)) { out.push({ k, dim: "q", u: { cl, par }, abre: true }); n--; }
     }
     // Prueba de dominio: un sustantivo que nunca se enseñó. Si falla, vuelve en una semana con otro.
     let pr = 0;
@@ -878,9 +920,9 @@ const Nucleo = (() => {
       const par = res[p ? (res.findIndex((x) => x.h === p[1]) + 1) % res.length : 0];
       out.push({ k: "q~" + cl.h + "~" + par.h, dim: "q", u: { cl, par, prueba: true }, prueba: true }); pr++;
     }
-    // Molde: abre cuando al menos dos de sus frases traen como mucho una pieza desconocida.
+    // Molde: abre cuando se leen enteras al menos dos de sus frases.
     if (abiertasHoy("f", ahora) < cupoAbre("f", ahora)) {
-      const m = MOL.find((m) => !hay("f~" + m.id) && m.frases.filter((f) => sirve(f.fichas)).length >= Math.min(2, m.frases.length));
+      const m = MOL.find((m) => !hay("f~" + m.id) && enteras(m.frases, FICHAS).length >= Math.min(PIDE, m.frases.length));
       if (m) out.push({ k: "f~" + m.id, dim: "f", u: m, abre: true });
     }
     // Contraste: primero el de los sonidos que más fallan al pronunciar; el oído va antes que la boca.
@@ -891,7 +933,7 @@ const Nucleo = (() => {
     }
     // Regla con error: abre cuando se pueden leer al menos dos de sus frases, y una de ellas trae el error.
     if (abiertasHoy("r", ahora) < cupoAbre("r", ahora)) {
-      const r = ERR.find((r) => { if (hay("r~" + r.id)) return false; const fs = legibles(r); return fs.length >= 2 && fs.some((f) => f.tipo !== "nada"); });
+      const r = ERR.find((r) => { if (hay("r~" + r.id)) return false; const fs = enteras(r.frases, ERROR); return fs.length >= PIDE && fs.some((f) => f.tipo !== "nada"); });
       if (r) out.push({ k: "r~" + r.id, dim: "r", u: r, abre: true });
     }
     for (const p of e.propias) if (!hay("x~" + p.id)) out.push({ k: "x~" + p.id, dim: "x", u: p, abre: true });
@@ -1009,14 +1051,16 @@ const Nucleo = (() => {
   let vistas = { reg: null };
   function veces() {
     const reg = e.registro;
-    if (vistas.reg !== reg || vistas.n > reg.length || (vistas.n && reg[vistas.n - 1] !== vistas.fin)) vistas = { reg, n: 0, fin: null, primera: new Map(), ult: new Map(), otra: new Set(), acierto: new Set(), suyas: new Map(), cortado: reg.length >= MAX_FILAS };
-    const { primera, ult, otra, acierto, suyas, cortado } = vistas;
+    if (vistas.reg !== reg || vistas.n > reg.length || (vistas.n && reg[vistas.n - 1] !== vistas.fin)) vistas = { reg, n: 0, fin: null, primera: new Map(), ult: new Map(), otra: new Set(), acierto: new Set(), fallo: new Set(), lejos: new Map(), suyas: new Map(), cortado: reg.length >= MAX_FILAS };
+    const { primera, ult, otra, acierto, fallo, lejos, suyas, cortado } = vistas;
     for (let i = vistas.n; i < reg.length; i++) {
       const [t, k, n, , , repe] = reg[i];
       if (k[1] === "~" && "sep".includes(k[0])) { // de cada palabra: cuándo salió por primera vez y cuándo se acertó otro día (0: antes de lo que conserva el registro)
         const w = k.split("~")[1], a = suyas.get(w); if (!a) suyas.set(w, [t, cortado && (reg[i][4] != null || reg[i][6]) ? 0 : null]); else if (a[1] === null && n > 1 && diaEstudio(t) !== diaEstudio(a[0])) a[1] = t;
       }
-      if (n > 1) { acierto.add(k); if (primera.has(k)) otra.add(k); } if (!n || repe) continue; if (!primera.has(k)) primera.set(k, reg[i][4] != null || reg[i][6] ? 0 : t); /* 0: su primera vez ya no está en el registro */ const u = ult.get(k); ult.set(k, [u ? u[1] : null, t]);
+      if (n > 1) { acierto.add(k); fallo.delete(k); if (primera.has(k)) otra.add(k); } else fallo.add(k);
+      if (k[0] === "s" || k[0] === "e") { const a = lejos.get(k); if (!a) lejos.set(k, [t, cortado && (reg[i][4] != null || !!reg[i][6])]); else if (!a[1] && n > 1 && diasEntre(a[0], t) >= DESPUES) a[1] = true; } /* de cada tarjeta: cuándo salió y si se acertó días después */
+      if (!n || repe) continue; if (!primera.has(k)) primera.set(k, reg[i][4] != null || reg[i][6] ? 0 : t); /* 0: su primera vez ya no está en el registro */ const u = ult.get(k); ult.set(k, [u ? u[1] : null, t]);
     }
     vistas.n = reg.length; vistas.fin = reg[reg.length - 1];
     return vistas;
@@ -1238,7 +1282,7 @@ const Nucleo = (() => {
   return {
     nivelRuta: RUT.nivel, tocaRuta: RUT.toca, ruta: RUT.nueva, rutaHecha: RUT.hecha, examenRutas: RUT.examen, nivelNumero: NUM.nivel, tocaNumero: NUM.toca, numero, numeroHecho: NUM.hecha, examenNumeros: NUM.examen,
     limpias, faltanLimpias, escribe, llaveEscribe, sinPracticar, primerRepaso, cargar, abrir, guardar, ajustar, porAnalizar, paraAjustar, aprender, causas, causa, propone, hacer, preparada, id, intervalos, calificar, pronunciada, sonar, aparcar, sinAceptar, esperaVoz, dudar, deshacer, alDeshacer, abandonar, claves, fuerza, fuerzas, estadoDe, empezada, vecinos, vencidas, armar, resumen, mapa, agregar, quitar, posponer, adelantar, adelantarVarias, priorizar, reordenar, declarar, clasificable, CONFIRMAR, importar, borrarTodo, otraPersona, han,
-    podar, tocar, pieza, tono, culpar, conocida, novato, sirve, legibles, extras, probado, propia, quitarPropia, aprendizaje, aprendidas, cien, CIEN, cuadro, estadoClas, calibracion, unidad, FIRME,
+    podar, tocar, pieza, tono, culpar, conocida, novato, sabe, seLee: (t) => foto(() => seLee(t)), legibles: leen, enteras: (...x) => foto(() => enteras(...x)), frasesDe, palabrasDe, piezasError: ERROR, extras, probado, propia, quitarPropia, aprendizaje, aprendidas, cien, CIEN, cuadro, estadoClas, calibracion, unidad, FIRME,
     mismoSentido, sentidosDe, paso, enPaso, foto, puntos, indice, cierres, espera, pila, adelantables,
     // Para sesion.js, que arma los bloques.
     interno: { deshacible, intervalo, deFoto, listas, hayLista, sanar, relojAtrasado, recien, prob, prioridad, apertura, activas, completar, nuevasHoy, deHoy, chocan, declarada, tiernas, frena, hoy, segHoy, diasEntre, tocadas },

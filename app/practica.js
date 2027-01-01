@@ -92,6 +92,12 @@ function listaVecinos(w, soloConfusos) {
 // 长 es cháng, «largo», y también zhǎng, «crecer». Si las dos lecturas son palabras del mazo, vale igual: cada una tiene su frase.
 const otraLectura = (w) => { const o = typeof OTRA_LECTURA === "undefined" || !Object.hasOwn(OTRA_LECTURA, w.h) ? null : OTRA_LECTURA[w.h]; return o || Object.values(Nucleo.e.palabras).filter((v) => v.h === w.h && v.p !== w.p).map((v) => [v.p, v.usos[0].es])[0] || null; };
 function notaLectura(w) { const o = otraLectura(w); return o && o[0] !== w.p ? el("p", { clase: "chico suave" }, "En otras palabras se lee ", pin(w.h, o[0]), ": " + o[1] + ".") : null; }
+// Avisar de un error: el botón lo pone quien aloja la app, si tiene dónde guardarlo (en la web, web/reportar.js). En lo que escribió la persona no sale: es suyo. uso: el que está a la vista; sin él, todos.
+function reporte(w, { uso = null, al = null } = {}) {
+  if (!self.ReportarWeb || !w || !w.usos || w.mia || !Nucleo.preparada(w.h, w.p)) return null;
+  const us = (uso ? [uso] : w.usos).filter((u) => !u.mio); if (!us.length) return null;
+  return self.ReportarWeb.boton({ palabra: w.h, pinyin: w.p, al, frases: [...new Set(us.flatMap((u) => u.frases ? u.frases.map(([f]) => f.replace("□", w.h)) : [u.f]))] });
+}
 function notaVecinos(w) { const t = listaVecinos(w, true); return t.length ? el("p", { clase: "chico suave" }, "Ojo con: ", t, ".") : null; }
 
 const Practica = (() => {
@@ -203,11 +209,21 @@ const Practica = (() => {
     const antes = actual; limpiar(); avisar(Nucleo.guardaOk ? "" : "Este dispositivo no está dejando guardar. Exporta una copia en Ajustes antes de cerrar.");
     if (!cola.length) return final();
     actual = cola.shift(); desde = Date.now(); senal = {}; oidas = []; fuera = 0; tapada = 0; Voz.intento(suenaEn(actual));
-    const ver = dibujos[actual.dim];
+    const ver = dibujos[actual.dim]; revelada = false;
     if (!ver) { hechas++; return siguiente(); } // un tipo de tarjeta que esta página no sabe dibujar no detiene el bloque
     marco(); $("vista").scrollTop = 0; scrollTo(0, 0);
     try { ver(actual, antes); }
     catch (x) { console.error(x); poner([el("p", { clase: "suave" }, "Esta tarjeta no se pudo mostrar. No cuenta como fallo.")], [boton("Seguir", () => { hechas++; siguiente(); }, "fuerte")]); }
+  }
+  // «Avisar de un error» va al final de la tarjeta, y solo con la respuesta a la vista. El rato de escribirlo no cuenta.
+  let revelada = false;
+  const aLaVistaYa = () => { revelada = true; queueMicrotask(ponReporte); };
+  function ponReporte() {
+    const x = actual; if (!revelada || !x || !self.ReportarWeb || tarjeta.querySelector(".avisa-error")) return;
+    const al = (abierta) => { if (abierta) tapada = tapada || Date.now(); else destapar(); }, entera = (h, p) => self.ReportarWeb.boton({ palabra: h, pinyin: p, frases: [h], entera: true, al }), de = (t) => t.replace(/ /g, "");
+    const f = x.fr != null && x.u && x.u.frases && x.u.frases[x.fr];
+    const b = x.w ? reporte(x.w, { uso: x.uso || x.w.usos[0], al }) : x.dim === "q" ? entera("一" + x.u.cl.h + x.u.par.h, "yī " + x.u.cl.p + " " + x.u.par.p) : x.dim === "f" && f ? entera(de(f.fichas), f.p) : x.dim === "r" && f ? entera(de(f.bien), f.p) : null;
+    if (b) tarjeta.append(b);
   }
   function poner(arriba, pie) { tarjeta.replaceChildren(...arriba.flat(9).filter(Boolean)); abajo.replaceChildren(...pie.flat(9).filter(Boolean)); }
   // Registra la nota. Lo que falla ya no se repite al final del mismo bloque: repetir enseguida casi no deja memoria.
@@ -234,6 +250,7 @@ const Practica = (() => {
   const pideOtra = () => el("p", { clase: "otra", role: "status" }, "Esa no. Tienes otro intento.");
   // Cuatro notas con el intervalo que produce cada una.
   function notas(x, sugerida, opc) {
+    aLaVistaYa();
     const d = Nucleo.intervalos(x.k, Date.now(), !!(opc && opc.olvido), opc && opc.pistas || 0), nombres = ["Fallé", "Costó", "Bien", "Fácil"], seg = segundos(); opc = { ...opc, sug: sugerida };
     nombres.forEach((_, i) => { teclas[i + 1] = () => nota(x, i + 1, seg, opc); });
     teclas.Enter = teclas[" "] = () => nota(x, sugerida || 3, seg, opc);
@@ -251,7 +268,8 @@ const Practica = (() => {
 
   // ---------- Palabra nueva ----------
   function verNueva(x) {
-    const w = x.w, uso = w.usos[0], gram = w.tipo === "gramatical";
+    aLaVistaYa();
+    const w = x.w, uso = w.usos[0], gram = w.tipo === "gramatical", leen = gram ? Nucleo.frasesDe(w, uso) : null, muestra = gram && leen[leen.length - 1]; // se presenta con una y se pregunta con otra: verPatron empieza por la primera
     const primera = { ...Nucleo.claves(w)[0], w };
     const seguir = () => { primera.previo = Math.min(60, segundos()); alFinal(primera); hechas++; vistas++; siguiente(); };
     // Sin preguntar cuánto la conoce: «conocerla» era reconocerla, y la app entendía también decirla y escribirla. Esto solo le cree el significado.
@@ -271,7 +289,7 @@ const Practica = (() => {
     }, "fuerte"), trazos = boton("Ver trazos", () => animar(c, w.h), "liga");
     if (debe) teclas.Enter = teclas[" "] = teclas[1] = () => principal.hidden || principal.click(); else libre();
     poner([el("p", { clase: x.fallo || gram ? "rotulo" : "solo" }, x.fallo ? "No era esa" : gram ? "Nuevo patrón gramatical" : "Palabra nueva"), gram ? null : el("p", { clase: "sentido grande" }, uso.es), c, aLaVista ? calcarla("") : null,
-      ...(gram ? [sonido(w), el("p", { clase: "sentido", lang: "zh" }, uso.patron), el("p", { clase: "suave" }, uso.es), ejemplo(uso.frases[0][0].replace("□", w.h), w, "", uso.frases[0][0].indexOf("□")), el("p", { clase: "suave" }, uso.frases[0][1]), Amplia.enlace(w)]
+      ...(gram ? [sonido(w), el("p", { clase: "sentido", lang: "zh" }, uso.patron), el("p", { clase: "suave" }, uso.es), ejemplo(muestra[0].replace("□", w.h), w, "", muestra[0].indexOf("□")), el("p", { clase: "suave" }, muestra[1]), Amplia.enlace(w)]
         : respuesta(w, uso, true)),
       gram ? null : compon(w.h), gram || Nucleo.novato() ? null : notaVecinos(w)],
     [principal,
@@ -351,13 +369,13 @@ const Practica = (() => {
     const { w, i } = x.u, zh = el("span", { clase: "han", lang: "zh" }, [...w.h][i]), detalle = el("div", { clase: "bloque detalle" }), sin = casillas(w.h); [...sin.children].forEach((n, j) => { n.className = j === i ? "" : "aparte"; });
     const juzga = (_, t) => { const r = t === x.u.tono ? "bien" : x.u.valen.includes(t) ? "suena" : "mal"; Nucleo.pieza("tono:" + (r === "mal" ? x.u.tono : t) + ">" + t, r !== "mal"); return r; };
     const caja = filaTonos(w, { juzga, solo: i, alAcabar: (bien) => {
-      const seg = (Date.now() - desde) / 1000, sigue = () => nota(x, bien ? 3 : 1, seg); decir(w); soltar({ r: () => decir(w), Enter: sigue, " ": sigue }); pendiente = sigue;
+      const seg = (Date.now() - desde) / 1000, sigue = () => nota(x, bien ? 3 : 1, seg); decir(w); soltar({ r: () => decir(w), Enter: sigue, " ": sigue }); pendiente = sigue; aLaVistaYa();
       detalle.replaceChildren(pin(w.h, w.p, "p", "pinyin"), el("p", { clase: "suave" }, w.usos[0].es)); abajo.replaceChildren(boton("Seguir", sigue, "fuerte"));
     } });
     poner([el("p", { clase: "rotulo" }, "¿Qué tono lleva ", zh, "?"), sin, caja, detalle], []);
   }
   function verPatron(x) {
-    const w = x.w, uso = x.uso, c = Nucleo.e.cartas[x.k], [f, t] = uso.frases[((c ? c.r : 0) + (x.repaso || 0)) % uso.frases.length];
+    const w = x.w, uso = x.uso, c = Nucleo.e.cartas[x.k], de = Nucleo.frasesDe(w, uso), [f, t] = de[((c ? c.r : 0) + (x.repaso || 0)) % de.length];
     const op = [...uso.opciones].map((o) => [Math.random(), o]).sort((a, b) => a[0] - b[0]).map((o) => o[1]);
     const caja = el("div", { clase: "opciones", lang: "zh" }), hueco = el("div", {}, frase(f, "□", "gr"));
     let primera = null;
@@ -368,7 +386,7 @@ const Practica = (() => {
       if (!ok || primera) senalar({ x: [primera, ok ? null : o].filter(Boolean) });
       [...caja.children].forEach((b) => { b.disabled = true; if (b.textContent === w.h) b.className = "si"; else if (b.textContent === o || b.textContent === primera) b.className = "no"; });
       hueco.replaceChildren(ejemplo(f.replace("□", w.h), w, "gr", f.indexOf("□")));
-      soltar(); teclas.Enter = teclas[" "] = pendiente = sigue;
+      soltar(); teclas.Enter = teclas[" "] = pendiente = sigue; aLaVistaYa();
       detalle.replaceChildren(el("p", { clase: "veredicto " + (ok ? "si" : "no") }, ok ? "Bien" : "Era " + w.h), el("p", { clase: "sentido", lang: "zh" }, uso.patron), el("p", { clase: "suave" }, uso.es), Amplia.enlace(w));
       abajo.replaceChildren(boton("Seguir", sigue, "fuerte"));
     };
@@ -587,7 +605,7 @@ const Practica = (() => {
     if (antes.sesion && Nucleo.e.sesiones[Nucleo.e.sesiones.length - 1] === antes.sesion) { Nucleo.e.sesiones.pop(); Nucleo.guardar({ sesiones: true }); }
   }
   addEventListener("keydown", (ev) => {
-    if (!activa || $("ficha").open || ev.ctrlKey || ev.metaKey || ev.altKey || /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+    if (!activa || document.querySelector("dialog[open]") || ev.ctrlKey || ev.metaKey || ev.altKey || /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
     if ((ev.key === "Enter" || ev.key === " ") && ev.target.tagName === "BUTTON") { if (ev.repeat) ev.preventDefault(); return; }
     if (ev.repeat) return void ev.preventDefault();
     const f = teclas[ev.key] || (ev.key === "p" && (() => { const b = tarjeta.querySelector(".ver-pinyin"); if (b) b.click(); })); if (f) { ev.preventDefault(); f(); }
@@ -600,6 +618,6 @@ const Practica = (() => {
   const presentado = () => { if (actual) actual.previo = Math.min(60, segundos()); desde = Date.now(); fuera = 0; };
   // Lo que se responde «no la sé» se enseña enseguida, sin esperar a que le toque entrar.
   const ensenar = (w, fallo) => { cola.unshift({ dim: "nueva", w, fallo }); total += 2; };
-  const util = { suenaEn, presentado, ensenar, pendiente: (f) => { pendiente = f; }, senalar, poner, nota, pasar, notas, otraVez, pideOtra, revelar, teclas, soltar, alFinal, tarjeta, abajo, dejarDeHablar, desde: () => desde, actual: () => actual };
+  const util = { suenaEn, presentado, ensenar, pendiente: (f) => { pendiente = f; aLaVistaYa(); }, senalar, poner, nota, pasar, notas, otraVez, pideOtra, revelar, teclas, soltar, alFinal, tarjeta, abajo, dejarDeHablar, desde: () => desde, actual: () => actual };
   return { oida: () => { oidas.push(Date.now()); }, consulto: () => { if (activa) senalar({ fi: 1 }); }, empezar, salir, soltar: soltarBloque, registrar, util, get activa() { return activa; }, get habla() { return habla !== false && !Empalme.impide; } };
 })();

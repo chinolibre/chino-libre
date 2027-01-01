@@ -2,7 +2,7 @@
 
 App de repetición espaciada, en español, para aprender chino mandarín: escuchar, decir, leer y escribir. Aquí está lo que se ve: la presentación y la app.
 
-**Este repositorio es solo para mejorar el diseño de la página.** Por ahora no se reciben aquí cambios de pronunciación, servidor, cuentas ni contenido. Cómo proponer uno de diseño: [CONTRIBUTING.md](CONTRIBUTING.md).
+**Aquí se reciben mejoras de diseño, problemas del código y funciones nuevas.** El autor revisa y prueba cada cambio antes de incluirlo. Cómo proponer uno, y dónde avisar de una palabra o una frase mal: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Abrirla en tu computador
 

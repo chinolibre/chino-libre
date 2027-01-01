@@ -11,7 +11,7 @@
 "use strict";
 const Nube = (() => {
   const N = Nucleo, ENLACE = N.CLAVE + "-nube", TROZO = 180000;    // un documento admite 256 KB
-  const ESPERA = 4 * 60000, CALMA = 20000;                         // como mucho una subida cada cuatro minutos mientras se practica
+  const ESPERA = 10 * 60000, OTRA_VEZ = 4 * 60000, CALMA = 20000; // mientras se practica, como mucho una subida cada diez minutos (D83: escribir en la base es lo que más cuesta). Si una falla, se reintenta a los cuatro
   const SOLO_AQUI = ["centroVoz", "juezListo", "juez"];                    // ajustes que no salen del dispositivo
   let casa = null, estado = "buscando", detalle = "", andando = null, reloj = 0, ultima = 0, actual = null, ayer = null, aparte = null, turnoDe = 0;
   const oyentes = [];
@@ -246,7 +246,7 @@ const Nube = (() => {
     try { traido = await bajar(actual); } catch (x) {
       if (rev(await copia("actual")) !== actual.rev) throw cambio();
       if (x.message !== "copia incompleta") throw x;
-      if (vacio()) { programar(ESPERA); return fijar("falló", "la copia de la nube está incompleta: abre la app en el dispositivo donde practicaste"); }
+      if (vacio()) { programar(OTRA_VEZ); return fijar("falló", "la copia de la nube está incompleta: abre la app en el dispositivo donde practicaste"); }
       enlazar({ entera: 0 }); await subir(actual); return true; // a esa copia ya no se llega: se deja una buena, y quien tenga lo que falta lo une al abrir
     }
     if (enlace.manda) { await subir(actual); return true; } // borró o restauró mientras bajaba
@@ -308,11 +308,11 @@ const Nube = (() => {
     return andando || (andando = dar().catch((x) => {
       if (x && (x.code === "revoked" || x.code === "not_granted" || x.code === "capability_disabled")) { casa = null; return fijar("no disponible"); }
       if (x && x.code === "pais") { programar(3600000); return fijar("en pausa"); } // donde está ahora no se guardan copias. Lo de aquí espera y sube solo al volver; se prueba cada hora, al abrir y al recuperar la conexión
-      fijar("falló", x && x.code === "quota_exceeded" ? "la nube está llena" : ""); programar(ESPERA);
+      fijar("falló", x && x.code === "quota_exceeded" ? "la nube está llena" : ""); programar(OTRA_VEZ);
     }).finally(() => { andando = null; if (enlace.manda) programar(1000); }));
   }
   function programar(ms) { if (casa && !enlace.apagada && !reloj) reloj = setTimeout(sincronizar, ms ?? Math.max(CALMA, ultima + ESPERA - Date.now())); }
-  // Al terminar un bloque: trae lo que esperaba, o programa la subida. Al dejar la página (ya), sube sin esperar los cuatro minutos.
+  // Al terminar un bloque: trae lo que esperaba, o programa la subida. Al dejar la página (ya), sube sin esperar los diez minutos.
   function pronto(ya) { if (!casa || enlace.apagada || !(pendiente || cambiado())) return; if (pendiente || (ya && Date.now() - ultima > 60000)) sincronizar(); else programar(); }
 
   // El diario sigue al progreso: borrar lo corta y restaurar lo recupera, también lo que ya no esté en este dispositivo.

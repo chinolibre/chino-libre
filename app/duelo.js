@@ -27,10 +27,16 @@
     return out;
   }
   // Entre dos que se confunden por el significado (也许 y 或许), «¿Cuál suena?» no separa nada: hace falta otra pregunta para cada una.
-  const puede = (u) => { const p = preguntas(u).filter((q) => q.tipo !== "oir" || u.por !== "se confunde por el significado"); return [0, 1].every((i) => p.some((q) => q.gana === i)); };
+  const alcanza = (u, todas) => { const p = todas.filter((q) => q.tipo !== "oir" || u.por !== "se confunde por el significado"); return [0, 1].every((i) => p.some((q) => q.gana === i)); };
+  const puede = (u) => alcanza(u, preguntas(u));
+  // Las frases, solo con palabras que la persona ya sabe. Un duelo nuevo espera a tenerlas; uno ya abierto, o el de dos que cruzó, sale con las que menos desconocidas traen.
+  const piezas = (u) => (q) => q.par ? [q.par] : N.palabrasDe(q.f.replace("□", [u.a, u.b][q.gana].h)), suya = (u, i) => [u.a, u.b][i].h;
+  const leidas = (u) => { const p = preguntas(u); return [0, 1].flatMap((i) => { const hs = p.filter((q) => q.gana === i && q.tipo === "hueco"); return [...p.filter((q) => q.gana === i && q.tipo !== "hueco"), ...N.enteras(hs, piezas(u), suya(u, i))]; }); };
+  const lee = (u) => alcanza(u, leidas(u));
+  const mejores = (u) => { const l = leidas(u); return alcanza(u, l) ? l : [0, 1].flatMap((i) => { const hs = preguntas(u).filter((q) => q.gana === i && q.tipo === "hueco"); return [...l.filter((q) => q.gana === i && q.tipo !== "hueco"), ...(hs.length ? N.legibles(hs, piezas(u), suya(u, i)) : [])]; }); };
   // Seis rondas: tres para cada palabra, sin que salga la misma más de dos veces seguidas y rotando el tipo de pregunta.
   function sortear(u) {
-    const todas = preguntas(u), por = [0, 1].map((i) => todas.filter((q) => q.gana === i).sort(() => Math.random() - 0.5)), out = [];
+    const todas = mejores(u), por = [0, 1].map((i) => todas.filter((q) => q.gana === i).sort(() => Math.random() - 0.5)), out = [];
     const falta = [RONDAS / 2, RONDAS / 2];
     for (let n = 0; n < RONDAS; n++) {
       const [y, z] = out.slice(-2), prohibido = y && z && y.gana === z.gana ? y.gana : -1;
@@ -74,7 +80,7 @@
         // El acierto no se detiene: el ritmo es parte del ejercicio. Pero la palabra se oye entera antes de pasar a la otra.
         if (ok) { if (q.tipo !== "oir") decir(w); return void setTimeout(() => setTimeout(sigue, Math.min(1500, Voz.queda())), PAUSA); }
         T.Enter = T[" "] = sigue; T.r = () => decir(w); decir(w);
-        pie.replaceChildren(el("p", { clase: "veredicto no", role: "status" }, "Era " + w.h), frente(a, b, q.gana ? ["", "gana"] : ["gana", ""]), el("p", { clase: "idea" }, idea));
+        pie.replaceChildren(el("p", { clase: "veredicto no", role: "status" }, "Era " + w.h), frente(a, b, q.gana ? ["", "gana"] : ["gana", ""]), el("p", { clase: "idea" }, idea), ...[reporte(w)].filter(Boolean));
         U.abajo.replaceChildren(boton("Seguir", sigue, "fuerte"));
       };
       U.soltar(); if (q.tipo === "oir") T.r = () => decir(w);
@@ -87,5 +93,5 @@
     U.poner([el("p", { clase: "rotulo" }, x.presenta ? "Se te cruzaron" : "Duelo nuevo"), el("h2", {}, "Que no se te crucen"), frente(a, b), el("p", { clase: "idea" }, idea)], [boton("Empezar", ronda, "fuerte")]);
   }
   Practica.registrar("d", verDuelo, nombre);
-  self.Duelo = { puede, preguntas, sortear };
+  self.Duelo = { puede, lee, preguntas, sortear };
 })();

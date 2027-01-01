@@ -319,3 +319,6 @@ a { color: var(--tinta); }
 .partes-n { margin: 0; display: grid; gap: 4px; } .partes-n dt .han { font-size: 34px; line-height: 1.1; } .partes-n dd { margin: 0 0 8px; color: var(--suave); } .presenta { font: 400 34px/1.2 var(--han); }
 .invita { width: 100%; max-width: 440px; border: 1.5px solid var(--linea); border-radius: var(--curva); padding: 14px 16px; gap: 10px; text-align: start; }
 @media (max-height: 640px) { .casas > span, .casas b { width: 60px; } .casas b { height: 60px; font-size: 42px; } }
+/* Avisar de un error (web/reportar.js) */
+.avisa-error { justify-self: center; font-size: 16px; } .avisa-error:disabled { text-decoration: none; }
+.reporta .que-falla { border: 0; padding: 0; gap: 0; } .reporta .que-falla legend { padding: 0 0 4px; } .reporta .marca { min-height: 44px; } .reporta .han { font-size: 32px; } .pie-reporta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

@@ -14,6 +14,7 @@ const Novedades = (() => {
       "Una palabra nueva empieza por lo que significa. Al lado de cada frase puedes oírla, decirla o ver su pinyin.",
       "Hoy tiene un solo botón grande. «Practicar más» abre todas las funciones ahí mismo, y al terminar tu muñequito te propone otras.",
       "Al hablar ves qué sonido falló: la consonante, la vocal o el tono. Y si recuperas una palabra que habías fallado, te lo dice.",
+      "Los ejercicios de gramática solo usan palabras que ya recuerdas.",
       "Tus palabras y tu progreso se abren desde Ajustes.",
       "En Ajustes puedes proponer una idea y ver qué cambió."]],
     ["0.9", [
