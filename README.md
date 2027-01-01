@@ -1,6 +1,8 @@
 # Chino libre, la página
 
-App de repetición espaciada, en español, para aprender chino mandarín: escuchar, decir, leer y escribir. Aquí está lo que se ve: la presentación y la app, para trabajar en su diseño.
+App de repetición espaciada, en español, para aprender chino mandarín: escuchar, decir, leer y escribir. Aquí está lo que se ve: la presentación y la app.
+
+**Este repositorio es solo para mejorar el diseño de la página.** Por ahora no se reciben aquí cambios de pronunciación, servidor, cuentas ni contenido. Cómo proponer uno de diseño: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Abrirla en tu computador
 
@@ -26,7 +28,7 @@ Cambia un archivo, guarda y recarga.
 
 ## Qué no está
 
-- **El juez de pronunciación.** Falta aclarar si los datos con que se entrenó permiten repartirlo. En su lugar, `web/ver.py` pone respuestas inventadas para revisar esa pantalla: una franja amarilla lo dice y deja elegir cuál ver. Tu voz no se analiza.
+- **El modelo de pronunciación.** Funciona en chinolibre.org, pero por ahora no es abierto. En su lugar, `web/ver.py` pone respuestas inventadas para revisar esa pantalla: una franja amarilla lo dice y deja elegir cuál ver. Tu voz no se analiza.
 - **Las cuentas, el servidor y la Mesa de escucha.** «Iniciar sesión» abre la app sin pedir nada, y los enlaces a la Mesa y a la política de privacidad muestran un aviso.
 - **La app de Android.** Se pone al día cuando termine el diseño.
 

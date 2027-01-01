@@ -17,7 +17,7 @@
 
 El texto de la GPL 3 está en `apk/licencias/textos/` porque la LGPL 3 se apoya en él. Ninguna pieza del inventario está bajo GPL.
 
-**El modelo de pronunciación no está incluido**, ni sus ajustes ni su motor, y este repositorio no da licencia sobre él. Falta aclarar si los datos con que se entrenó permiten repartirlo.
+**El modelo de pronunciación no está incluido**, ni sus ajustes ni su motor, y este repositorio no da licencia sobre él. Funciona en chinolibre.org, pero por ahora no es abierto.
 
 ## Inventario
 
