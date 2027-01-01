@@ -110,9 +110,15 @@ const Almacen = (() => {
     if (!e || (!espejoViejo && !forzar)) return;
     if (db && peso >= noCabe) return;
     const s = JSON.stringify(e), h = huella(s);
-    try { localStorage.setItem(SELLO, h + "|" + rev + "|" + enEspejo); localStorage.setItem(CLAVE, s); enEspejo = h; porSellar = ""; espejoViejo = false; if (!db) ok = true; }
+    try { localStorage.setItem(SELLO, h + "|" + rev + "|" + enEspejo); localStorage.setItem(CLAVE, s); if (db && s.length > 1e6 && !holgura()) { soltarEspejo(); noCabe = peso * 0.98; return; } enEspejo = h; porSellar = ""; espejoViejo = false; if (!db) ok = true; }
     catch (x) { if (db) noCabe = peso * 0.98; else ok = false; } // con la base abierta no importa: la copia vieja está sellada como vieja
   }
+  // Con la base abierta, el espejo es lo que sobra: si llena el navegador no cabe ni la llave de la sesión, y la persona aparece fuera de su cuenta.
+  const HOLGURA = "chino-holgura", holgura = () => { try { localStorage.setItem(HOLGURA, "x".repeat(60000)); return true; } catch (x) { return false; } finally { try { localStorage.removeItem(HOLGURA); } catch (x) {} } };
+  // El sello se queda: sin espejo y sin base, dice que aquí hubo progreso.
+  const soltarEspejo = () => { try { localStorage.removeItem(CLAVE); } catch (x) {} enEspejo = ""; espejoViejo = true; };
+  // ¿Caben las cosas pequeñas? Si no, se suelta el espejo, y solo cuando el progreso ya quedó en la base.
+  async function hazSitio() { if (holgura()) return true; volcar(); if (!db || porSellar || !await asentado() || !ok) return false; soltarEspejo(); noCabe = 0; return holgura(); }
   function leerEspejo() {
     const texto = leerLocal(CLAVE), [h, r, vieja] = (leerLocal(SELLO) || "").split("|"), mia = texto ? huella(texto) : "";
     return { texto, mia, rev: mia && mia === h ? +r || 0 : 0, ajeno: !!texto && mia !== h && mia !== vieja };
@@ -125,6 +131,8 @@ const Almacen = (() => {
   }
   // Fin de bloque, o la página se va: que no quede nada en el aire.
   function asegurar(completo) { if (completo && e) { todo = true; pendiente = true; } volcar(); espejar(); }
+
+  const asentado = () => Promise.race([asiento, new Promise((si) => setTimeout(() => si(false), 10000))]);
 
   // ---------- Leer ----------
   // Devuelve { s, texto }: el estado de la base o, si es más nuevo o lo escribió otra versión de la página, el texto del espejo.
@@ -190,6 +198,6 @@ const Almacen = (() => {
   addEventListener("pagehide", () => asegurar());
   document.addEventListener("visibilitychange", () => document.hidden ? asegurar() : comparar());
 
-  return { CLAVE, FILAS, abrir, guardar, asegurar, volcar, alGuardar: (f) => guardados.push(f), get rev() { return rev; }, apartar, apartada, apartarBorrado, borrados, limpiar, asentado: () => Promise.race([asiento, new Promise((si) => setTimeout(() => si(false), 10000))]), // asentado: ¿quedó guardado en el dispositivo lo último que se escribió?
+  return { CLAVE, FILAS, abrir, guardar, asegurar, volcar, alGuardar: (f) => guardados.push(f), get rev() { return rev; }, apartar, apartada, apartarBorrado, borrados, limpiar, asentado, hazSitio, // asentado: ¿quedó guardado en el dispositivo lo último que se escribió?
     alCambiar: (f) => oyentes.push(f), get ok() { return ok; }, get enBase() { return !!db; } };
 })();
