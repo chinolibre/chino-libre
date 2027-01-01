@@ -10,7 +10,7 @@ Hace falta Git y Python 3.10 o más nuevo. No hay nada que compilar.
 
 ```bash
 git clone --single-branch https://github.com/chinolibre/chino-libre.git && cd chino-libre
-python3 herramientas/pesados.py traer   # voces y dibujos de los trazos: unos 153 MB, una sola vez
+python3 herramientas/pesados.py traer   # voces y dibujos de los trazos: unos 154 MB, una sola vez
 python3 web/ver.py                      # http://localhost:8000
 ```
 

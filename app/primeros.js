@@ -127,7 +127,7 @@ const Primeros = (() => {
     pantalla([dice("Ya sabes decir hola. Lo demás es repetir esto muchas veces.", "celebra"), el("h2", {}, "Con cada palabra harás cuatro cosas"),
       el("ul", { clase: "cuatro-p" }, linea("意", "Verla y recordar qué significa"), linea("听", "Reconocerla al oírla"), linea("说", "Decirla en voz alta"), linea("写", N.escribe() ? "Escribirla: primero la calcas" : "Escribirla, en el teléfono o la tableta")),
       texto("Cada palabra vuelve cuando estás por olvidarla. Si no te acuerdas, toca «Fallé»: así vuelve antes.")],
-      repite >= 0 ? [boton("Terminar", salir, "fuerte")] : [boton("Aprender mis primeras palabras", () => { terminar(); Practica.empezar(); }, "fuerte"), boton("Ir a Hoy", () => { terminar(); ver("hoy"); })]);
+      repite >= 0 ? [boton("Terminar", salir, "fuerte")] : [boton("Aprender mis primeras palabras", () => { terminar(); Practica.empezar(); }, "fuerte", { id: "primeras-palabras" }), boton("Ir a Hoy", () => { terminar(); ver("hoy"); })]);
   }
   // Lo que acaba de decir es lo primero que entra a sus repasos.
   function terminar() { poner({ hecho: Date.now() }); const i = N.id(HOLA.h, HOLA.p), w = N.e.palabras[i]; if (w && !N.empezada(w)) N.adelantar(i); }

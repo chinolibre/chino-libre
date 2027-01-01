@@ -29,9 +29,9 @@
    }
   },
   "voces-nuevas": {
-   "paquete": "voces-nuevas-c3796493e47c.tar",
-   "sha256": "c3796493e47cbdcd3fd1818145c165217beb029b15236f3ecee0aafc2bc7a2fb",
-   "bytes": 58245120,
+   "paquete": "voces-nuevas-e9c7c225e496.tar",
+   "sha256": "e9c7c225e496d50097142399def9119bfe7456f8b830fc623d82c5c541dd3523",
+   "bytes": 59217920,
    "archivos": {
     "datos/voces/167.bin": "329ec322a06f44ff39f1696ab0c8ba0d887742a045f3466ffc7f3c217e8e57a7",
     "datos/voces/168.bin": "7f9385d39f1f19f29d42a7d7a6ce7ca38068a754f05caaf234510ec18c505310",
@@ -117,7 +117,9 @@
     "datos/voces/248.bin": "5f44c038868c523744fd8df24160b78aed0da4b806f5402df15de8ca1e02a9f6",
     "datos/voces/249.bin": "48d7258b9a6ee8dbece1787ffd0c001ff9d32f63ae0a6d2ebcc074b4271adbf5",
     "datos/voces/250.bin": "8a04e63de6c453aa65888b16e3a3aa7ab22ff4f62316e5437cd256ffa1c6b8bc",
-    "datos/voces/251.bin": "1fee403360b909ffe0d8309d87b49dd286d886a3cbdc0ce5da5cf14da60d68ca"
+    "datos/voces/251.bin": "1fee403360b909ffe0d8309d87b49dd286d886a3cbdc0ce5da5cf14da60d68ca",
+    "datos/voces/252.bin": "4f1b15024db0d325cb4680427a6b9659be7b008cd68c6f8424eff8bf6172fe51",
+    "datos/voces/253.bin": "52e18f330d4a26b159c9d9c9baabf368d7f73172d7a93c5e13ba9b154cb22829"
    }
   },
   "voces": {

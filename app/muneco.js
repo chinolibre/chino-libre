@@ -5,12 +5,12 @@
 const Muneco = (() => {
   const T = "#1a1730"; // tinta del contorno
   const PIEZAS = {
-    quien: { persona: "Persona", panda: "Panda", tigre: "Tigre", conejo: "Conejo", dragon: "Dragón", mono: "Mono" },
+    quien: { conejo: "Conejo", panda: "Panda", tigre: "Tigre", persona: "Persona", dragon: "Dragón", mono: "Mono" },
     sexo: { m: "Mujer", h: "Hombre", n: "Neutro" }, // cambia las pestañas y las cejas; el peinado y la ropa los puede llevar cualquiera
     piel: { a: "#ffe3cb", b: "#f7c9a1", c: "#dd9f6e", d: "#a86a42", e: "#6f4429" },
     peinado: { monos: "Dos moños", alto: "Moño alto", corto: "Corto", melena: "Melena", trenza: "Trenza", raya: "De lado", puntas: "En punta", rizado: "Rizado", copete: "Copete" },
     pelo: { a: "#231f33", b: "#5a3423", c: "#c8872f", d: "#c33a2c", e: "#3d63d6", f: "#e9e6f2" },
-    ropa: { hanfu: "Hanfu", tang: "Chaqueta tang", qipao: "Qipao", uniforme: "Uniforme escolar", overol: "Overol", abrigo: "Abrigo acolchado", buzo: "Buzo", emperador: "Túnica imperial", guerrero: "Guerrero de terracota", espacial: "Traje espacial" },
+    ropa: { nada: "Nada", hanfu: "Hanfu", tang: "Chaqueta tang", qipao: "Qipao", uniforme: "Uniforme escolar", overol: "Overol", abrigo: "Abrigo acolchado", buzo: "Buzo", emperador: "Túnica imperial", guerrero: "Guerrero de terracota", espacial: "Traje espacial" },
     color: { a: "#d93a1e", b: "#1d3fa6", c: "#e9a91c", d: "#2f8f62", e: "#7f3fb0", f: "#f08aa5", g: "#3b365a", h: "#1c97a6" },
     cabeza: { nada: "Nada", tigre: "Gorro de tigre", bambu: "Sombrero de bambú", oficial: "Sombrero de mandarín", gorra: "Gorra", lana: "Gorro de lana", casco: "Casco", birrete: "Birrete", flor: "Flor", audifonos: "Audífonos", leon: "León danzante", corona: "Corona de fénix", escafandra: "Escafandra" },
     gafas: { nada: "Nada", redondas: "Redondas", sol: "De sol" },
@@ -20,7 +20,8 @@ const Muneco = (() => {
   // Las que se abren a las cien palabras aprendidas (Nucleo.cien). Aquí solo se dibujan; quien arma el muñequito decide si se ofrecen.
   const CIEN = { quien: ["dragon", "mono"], ropa: ["emperador", "guerrero", "espacial"], color: ["g", "h"], cabeza: ["leon", "corona", "escafandra"], mano: ["bollo", "camara", "maleta"] };
   const deCien = (k, v) => (CIEN[k] || []).includes(v);
-  const BASE = { quien: "persona", sexo: "n", piel: "b", peinado: "raya", pelo: "a", ropa: "hanfu", color: "a", cabeza: "nada", gafas: "nada", mano: "nada", cara: "contento" };
+  // Recibe el conejo de la entrada de la web, sin ropa (decidido por el autor, 1 de enero de 2027). Una persona siempre va vestida: sin ropa elegida, hanfu.
+  const BASE = { quien: "conejo", sexo: "n", piel: "b", peinado: "raya", pelo: "a", ropa: "nada", color: "a", cabeza: "nada", gafas: "nada", mano: "nada", cara: "contento" };
   const BRAZOS = { bravo: "jarra", celebra: "arriba", chiste: "saludo", drama: "frente", dormido: "abajo", extrana: "juntas", sospecha: "jarra", contento: "saludo" };
   const TAPAN = new Set(["tigre", "bambu", "oficial", "gorra", "lana", "casco", "birrete", "leon"]); // cubren el pelo de la frente
   let serie = 0;
@@ -56,16 +57,16 @@ const Muneco = (() => {
   const ANIMAL = {
     panda: { piel: "#fbf8f3", atras: c(60, 54, 25, "#231f33", L()) + c(180, 54, 25, "#231f33", L()), cara: `<g fill="#231f33">${e(83, 116, 23, 27, "#231f33", 'transform="rotate(18 83 116)"')}${e(157, 116, 23, 27, "#231f33", 'transform="rotate(-18 157 116)"')}</g>`, claro: true, mano: "#231f33" },
     tigre: { piel: "#f5a637", atras: c(62, 56, 24, "#f5a637", L()) + c(62, 58, 12, "#ffd9b0") + c(178, 56, 24, "#f5a637", L()) + c(178, 58, 12, "#ffd9b0"), cara: e(120, 150, 40, 24, "#fff4e2") + `<g ${L(5)} fill="none"><path d="M104 60h32M108 71h24M120 50v32M47 104l16 4M46 120l14 0M193 104l-16 4M194 120l-14 0"/></g>`, mano: "#f5a637" },
-    conejo: { piel: "#fdf3f0", atras: e(88, 26, 17, 46, "#fdf3f0", L() + ' transform="rotate(-10 88 26)"') + e(88, 30, 8, 32, "#f6b3b6", 'transform="rotate(-10 88 30)"') + e(152, 26, 17, 46, "#fdf3f0", L() + ' transform="rotate(12 152 26)"') + e(152, 30, 8, 32, "#f6b3b6", 'transform="rotate(12 152 30)"'), cara: "", mano: "#fdf3f0" },
+    conejo: { piel: "#ffffff", atras: [[86, -9], [154, 9]].map(([x, g]) => `<g transform="rotate(${g} ${x} 70)"><rect x="${x - 21}" y="-18" width="42" height="100" rx="21" fill="#fff" ${L()}/><rect x="${x - 7.5}" y="1" width="15" height="70" rx="7.5" fill="${T}"/></g>`).join(""), cara: "", mano: "#ffffff", plano: true },
     dragon: { piel: "#5fc08a", atras: p("M78 46C70 26 60 14 42 6C44 20 40 26 28 30C44 36 54 48 62 60ZM162 46C170 26 180 14 198 6C196 20 200 26 212 30C196 36 186 48 178 60Z", "#ffd36b", L()) + p("M50 96C34 86 22 84 10 88C16 98 14 106 20 114C28 118 38 118 46 116ZM190 96C206 86 218 84 230 88C224 98 226 106 220 114C212 118 202 118 194 116Z", "#e2553c", L()),
       cara: p("M88 48C96 30 108 38 120 22C132 38 144 30 152 48C142 60 98 60 88 48Z", "#e2553c", L(3)) + e(120, 148, 44, 26, "#d9f2c4") + raya("M78 146C62 142 50 148 40 160M162 146C178 142 190 148 200 160", 4, "#ffd36b") + [[70, 74], [84, 64], [170, 74], [156, 64]].map(([x, y]) => p(`M${x - 6} ${y}q6 7 12 0`, "none", `stroke="#2f8f62" stroke-width="3.5" stroke-linecap="round"`)).join(""), mano: "#5fc08a" },
     mono: { piel: "#9a6238", atras: c(36, 108, 23, "#9a6238", L()) + c(36, 108, 12, "#f5cfa3") + c(204, 108, 23, "#9a6238", L()) + c(204, 108, 12, "#f5cfa3") + raya("M108 42C104 26 112 20 116 12M122 42C122 28 128 22 134 18", 6), cara: p("M120 84C108 66 60 72 60 112C60 130 70 138 78 142C74 164 94 174 120 174S166 164 162 142C170 138 180 130 180 112C180 72 132 66 120 84Z", "#f5cfa3"), mano: "#9a6238" },
   };
   // ---------- Caras ----------
   const ojo = (x, blanco) => e(x, 118, 11.5, 15, T) + c(x + 4, 112, 4.8, "#fff") + c(x - 4, 124, 2.4, "#fff") + (blanco ? e(x, 118, 14, 17.5, "none", 'stroke="#fff" stroke-width="3"') : "");
-  const pestanas = (cl) => raya("M71 109L61 103M69 116L58 114M169 109L179 103M171 116L182 114", 4, cl);
+  const pestanas = (cl, con) => con ? raya("M74 113L65 107M72 120L62 119M166 113L175 107M168 120L178 119", 4, cl) : raya("M71 109L61 103M69 116L58 114M169 109L179 103M171 116L182 114", 4, cl);
   function cara(o, claro) {
-    const X = [84, 156], os = X.map((x) => ojo(x, claro)).join(""), cl = claro ? "#fff" : T, rub = (a = .55) => e(62, 142, 13, 8, "#f2685c", `opacity="${a}"`) + e(178, 142, 13, 8, "#f2685c", `opacity="${a}"`);
+    const con = o.quien === "conejo", X = [84, 156], os = X.map((x) => ojo(x, claro)).join(""), cl = claro ? "#fff" : T, rub = (a = .55) => con ? "" : e(62, 142, 13, 8, "#f2685c", `opacity="${a}"`) + e(178, 142, 13, 8, "#f2685c", `opacity="${a}"`);
     const boca = (d) => p(d, "#8f1f2c", L(3.5)), lengua = (x, y) => e(x, y, 8, 5, "#ff8f8a");
     const g = o.sexo === "h" ? 2.5 : o.sexo === "m" ? -.8 : 0; // grueso de las cejas
     switch (o.cara) {
@@ -76,17 +77,18 @@ const Muneco = (() => {
       case "sospecha": return rub(.4) + X.map((x) => p(`M${x - 15} 112L${x + 15} 112C${x + 15} 132 ${x - 15} 132 ${x - 15} 112Z`, "#fff", L(4)) + p(`M${x + 1} 112L${x + 14} 112C${x + 14} 126 ${x + 2} 128 ${x + 1} 112Z`, T)).join("") + raya("M68 100L98 104M142 96C152 86 164 86 172 92", 6 + g) + raya("M106 154C116 152 126 150 136 146", 5);
       case "drama": return rub(.6) + raya("M68 116C74 124 94 124 100 116M140 116C146 124 166 124 172 116", 6, cl) + raya("M66 98C76 92 84 90 94 86M174 98C164 92 156 90 146 86", 5 + g) + boca("M100 160C100 142 140 142 140 160C132 156 108 156 100 160Z") + p("M70 122C58 142 50 156 38 164C30 172 44 182 56 174C70 164 80 144 84 124ZM170 122C182 142 190 156 202 164C210 172 196 182 184 174C170 164 160 144 156 124Z", "#8fd0ff", L(3)) + raya("M64 146C60 152 56 158 50 164M176 146C180 152 184 158 190 164", 3, "#fff");
       case "dormido": return rub() + (g > 0 ? raya("M72 98C78 94 88 94 95 97M145 97C152 94 162 94 168 98", 5 + g, cl) : "") + raya("M70 120C76 128 92 128 98 120M142 120C148 128 164 128 170 120", 5.5, cl) + e(120, 154, 7, 8, "#8f1f2c", L(3.5)) + c(140, 142, 11, "#bfe4ff", `opacity=".9" ${L(2.5)}`) + c(136, 138, 3, "#fff") + `<g fill="none" ${L(5)}><path d="M190 44h18l-18 20h18M212 14h12l-12 14h12"/></g>`;
-      default: return rub() + os + raya("M72 94C78 89 88 89 94 92M146 92C152 89 162 89 168 94", 4.5 + g) + boca("M102 144C112 148 128 148 138 144C138 158 130 162 120 162S102 158 102 144Z") + lengua(120, 157);
+      default: if (con) return X.map((x) => c(x, 120, 8.5, T)).join("") + (g > 0 ? raya("M73 101C78 97 88 97 94 100M146 100C152 97 162 97 167 101", 4.5 + g) : ""); // puntos, como en la entrada
+        return rub() + os + raya("M72 94C78 89 88 89 94 92M146 92C152 89 162 89 168 94", 4.5 + g) + boca("M102 144C112 148 128 148 138 144C138 158 130 162 120 162S102 158 102 144Z") + lengua(120, 157);
     }
   }
   // ---------- Cuerpo ----------
   function brazo(d, col, mano, x, y) { return p(d, col, L()) + c(x, y, 10.5, mano, L()); }
-  function cuerpo(o, piel) {
-    let k = PIEZAS.color[o.color], osc = tono(k, -.24); const cla = tono(k, .72), tela = k; let pose = o.mano !== "nada" && !["celebra", "bravo"].includes(o.cara) ? "ofrece" : BRAZOS[o.cara] || "abajo"; if (o.gesto && ["saludo", "arriba"].includes(pose)) pose += "2";
-    const pies = p("M84 272C78 288 86 292 104 291L112 291L112 268ZM156 272C162 288 154 292 136 291L128 291L128 268Z", "#231f33", L()) + raya("M88 284h18M134 284h18", 3, "#fff");
-    const tronco = "M90 168C76 190 68 226 66 266C84 280 156 280 174 266C172 226 164 190 150 168Z";
+  function cuerpo(o, piel, pelaje) {
+    let k = o.ropa === "nada" ? pelaje : PIEZAS.color[o.color], osc = tono(k, o.ropa === "nada" && o.quien === "conejo" ? 0 : -.24); const cla = tono(k, .72), tela = k; let pose = o.mano !== "nada" && !["celebra", "bravo"].includes(o.cara) ? "ofrece" : BRAZOS[o.cara] || "abajo"; if (o.gesto && ["saludo", "arriba"].includes(pose)) pose += "2";
+    const pies = p("M84 272C78 288 86 292 104 291L112 291L112 268ZM156 272C162 288 154 292 136 291L128 291L128 268Z", o.ropa === "nada" ? piel : "#231f33", L()) + (o.ropa === "nada" ? "" : raya("M88 284h18M134 284h18", 3, "#fff"));
+    const tronco = o.ropa === "nada" ? "M92 168C72 186 62 216 64 244C66 274 88 282 120 282S174 274 176 244C178 216 168 186 148 168Z" : "M90 168C76 190 68 226 66 266C84 280 156 280 174 266C172 226 164 190 150 168Z";
     const recorte = "t" + (++serie), sombra = `<clipPath id="${recorte}"><path d="${tronco}"/></clipPath><g clip-path="url(#${recorte})">${p("M140 160C156 200 160 240 150 290L190 290L180 160Z", osc)}${p("M60 160h120v18C160 190 80 190 60 178Z", T, 'opacity=".22"')}`;
-    const ropa = { hanfu: p("M92 166C104 190 116 204 130 214L122 226C104 214 88 194 82 176Z", cla, L(3)) + p("M148 166C138 190 120 208 98 220L90 208C110 200 128 184 134 166Z", "#fff", L(3)) + p("M58 214h124v18H58Z", tono(k, -.5), L(3)) + p("M112 214h16v44h-16Z", cla, L(3)) + raya("M62 256C90 268 150 268 178 256", 4, cla),
+    const ropa = { nada: "", hanfu: p("M92 166C104 190 116 204 130 214L122 226C104 214 88 194 82 176Z", cla, L(3)) + p("M148 166C138 190 120 208 98 220L90 208C110 200 128 184 134 166Z", "#fff", L(3)) + p("M58 214h124v18H58Z", tono(k, -.5), L(3)) + p("M112 214h16v44h-16Z", cla, L(3)) + raya("M62 256C90 268 150 268 178 256", 4, cla),
       tang: raya("M120 176V278", 3.5) + p("M98 164C104 178 136 178 142 164L142 176C134 186 106 186 98 176Z", cla, L(3)) + [196, 218, 240].map((y) => raya(`M106 ${y}h28`, 5, "#ffd36b") + c(120, y, 4.5, "#ffd36b", L(2.2))).join("") + raya("M64 260C90 272 150 272 176 260", 5, "#ffd36b"),
       qipao: raya("M118 180C126 194 146 198 170 190", 4, "#ffd36b") + c(120, 182, 4.5, "#ffd36b", L(2.2)) + c(144, 195, 4.5, "#ffd36b", L(2.2)) + p("M98 163C104 178 136 178 142 163L142 174C134 186 106 186 98 174Z", cla, L(3)) + raya("M64 262C90 274 150 274 176 262", 5, "#ffd36b") + [[94, 208], [142, 226], [98, 244]].map(([x, y]) => [0, 72, 144, 216, 288].map((a) => e(x, y - 6, 4, 5.5, cla, `transform="rotate(${a} ${x} ${y})"`)).join("") + c(x, y, 3, "#ffd36b")).join(""),
       uniforme: p("M60 160H180V200C150 208 90 208 60 200Z", "#fff") + p("M58 246H182V292H58Z", tono(k, -.5)) + raya("M58 201C90 209 150 209 182 201", 5, tono(k, .5)) + raya("M58 246H182", 3.5) + raya("M120 178V246", 3) + p("M96 164L120 186L144 164L150 176L124 200H116L90 176Z", k, L(3)),
@@ -140,15 +142,16 @@ const Muneco = (() => {
   // recorte: «cabeza» o «cuerpo» acercan esa parte, para las muestras.
   const VISTAS = { cabeza: "4 -24 232 212", cuerpo: "30 150 180 150" };
   function svg(que = {}, titulo = "", recorte = "") {
-    const o = { ...BASE, ...que }, an = ANIMAL[o.quien], piel = an ? an.piel : PIEZAS.piel[o.piel], h = PIEZAS.pelo[o.pelo], b = cuerpo(o, an ? an.mano : piel), id = "c" + (++serie);
+    const o = { ...BASE, ...que }; if (o.quien === "persona" && o.ropa === "nada") o.ropa = "hanfu";
+    const an = ANIMAL[o.quien], piel = an ? an.piel : PIEZAS.piel[o.piel], h = PIEZAS.pelo[o.pelo], b = cuerpo(o, an ? an.mano : piel, piel), id = "c" + (++serie);
     // Un gorro que cubre no deja asomar los moños por encima.
     const tapa = TAPAN.has(o.cabeza), encima = EN_CABEZA[o.cabeza], tras = an ? an.atras : peloAtras(tapa && o.peinado === "alto" ? { ...o, peinado: "corto" } : o, h);
-    const cabeza = p(CABEZA, piel) + `<clipPath id="${id}"><path d="${CABEZA}"/></clipPath><g clip-path="url(#${id})">${p("M176 40C190 90 186 150 130 180L210 190L210 40Z", tono(piel, -.13))}</g>` + p(CABEZA, "none", L()) + (an ? "" : e(42, 124, 9, 12, piel, L()) + e(198, 124, 9, 12, tono(piel, -.13), L()));
-    const nariz = o.quien === "persona" ? raya("M118 134C120 136 122 136 124 134", 3.5) : p("M112 130C116 127 124 127 128 130C126 137 114 137 112 130Z", o.quien === "conejo" ? "#ee7f86" : T);
+    const cabeza = p(CABEZA, piel) + `<clipPath id="${id}"><path d="${CABEZA}"/></clipPath><g clip-path="url(#${id})">${an && an.plano ? "" : p("M176 40C190 90 186 150 130 180L210 190L210 40Z", tono(piel, -.13))}</g>` + p(CABEZA, "none", L()) + (an ? "" : e(42, 124, 9, 12, piel, L()) + e(198, 124, 9, 12, tono(piel, -.13), L()));
+    const nariz = o.quien === "persona" ? raya("M118 134C120 136 122 136 124 134", 3.5) : o.quien === "conejo" ? p("M111 128H129L120 138Z", T) : p("M112 130C116 127 124 127 128 130C126 137 114 137 112 130Z", T);
     const giro = ({ drama: -7, sospecha: 4, dormido: 8 }[o.cara] || 0) + (o.gira || 0), cambio = giro ? `transform="rotate(${giro} 120 170)"` : "", mueve = o.sube || o.respira ? `transform="translate(0 ${o.sube || 0}) translate(120 290) scale(${2 - (o.respira || 1)} ${o.respira || 1}) translate(-120 -290)"` : "";
     const parpado = o.parpadea ? [84, 156].map((x) => e(x, 118, 17, 19.5, o.quien === "panda" ? "#231f33" : piel) + raya(`M${x - 14} 119C${x - 7} 126 ${x + 7} 126 ${x + 14} 119`, 5.5, an && an.claro ? "#fff" : T)).join("") : "";
     return `<svg viewBox="${VISTAS[recorte] || "-14 -24 268 324"}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${titulo || "Muñequito"}">` + e(120, 290, 66, 8, T, 'opacity=".22"') + `<g ${mueve}>` + b.atras + (o.peinado === "melena" && !an ? `<g ${cambio}>${tras}</g>` : "") + b.delante + (o.mano !== "nada" && b.x ? EN_MANO[o.mano](b.x, b.y) + c(b.x, b.y, 9, an ? an.mano : piel, L(3.5)) : "")
-      + `<g ${cambio}>` + (o.peinado === "melena" && !an ? "" : tras) + cabeza + (an ? an.cara : "") + nariz + (an || tapa ? "" : peloFrente(o, h)) + (tapa && !an ? p("M46 108C52 92 60 84 70 82L62 104ZM194 108C188 92 180 84 170 82L178 104Z", h, L(3)) : "") + cara(o, an && an.claro) + parpado + (o.sexo === "m" ? pestanas(an && an.claro ? "#fff" : T) : "") + (GAFAS[o.gafas] || "") + (typeof encima === "function" ? encima(PIEZAS.color[o.color]) : encima || "") + "</g></g></svg>";
+      + `<g ${cambio}>` + (o.peinado === "melena" && !an ? "" : tras) + cabeza + (an ? an.cara : "") + nariz + (an || tapa ? "" : peloFrente(o, h)) + (tapa && !an ? p("M46 108C52 92 60 84 70 82L62 104ZM194 108C188 92 180 84 170 82L178 104Z", h, L(3)) : "") + cara(o, an && an.claro) + parpado + (o.sexo === "m" ? pestanas(an && an.claro ? "#fff" : T, o.quien === "conejo") : "") + (GAFAS[o.gafas] || "") + (typeof encima === "function" ? encima(PIEZAS.color[o.color]) : encima || "") + "</g></g></svg>";
   }
   // Uno al azar, para empezar por algo que ya tenga gracia. todas: con las que se abren a las cien palabras.
   function azar(r = Math.random, todas = false) { const o = {}; for (const k in PIEZAS) if (k !== "cara") { const xs = Object.keys(PIEZAS[k]).filter((v) => todas || !deCien(k, v)); o[k] = xs[Math.floor(r() * xs.length)]; } return { ...o, cara: "contento" }; }

@@ -24,6 +24,8 @@ section,header,footer{padding-inline:max(var(--margen),env(safe-area-inset-left)
 header{display:flex;justify-content:space-between;align-items:center;height:64px;position:sticky;top:0;z-index:2;background:var(--fondo)}
 header a{display:inline-flex;align-items:center;min-height:48px;text-decoration:none}
 .marca{font-weight:720;font-stretch:112%;letter-spacing:-.02em}
+/* El logo, de un solo archivo: cambiarlo allí lo cambia aquí (web/iconos.js). */
+.marca::before{content:"";flex:none;width:20px;height:32px;margin-right:10px;background:currentColor;-webkit-mask:url(web/iconos/logo.svg) center/contain no-repeat;mask:url(web/iconos/logo.svg) center/contain no-repeat}
 .entrar{font-weight:560;font-size:17px;text-decoration:underline}
 .boton{display:inline-flex;align-items:center;justify-content:center;min-height:72px;padding:0 48px;border-radius:12px;border:2px solid transparent;font:680 24px/1 Encode,Verdana,sans-serif;font-stretch:110%;letter-spacing:-.01em;text-decoration:none;background:var(--tinta);color:var(--fondo);transition:transform .12s}
 .boton:active{transform:scale(.98)}

@@ -70,7 +70,7 @@ const Amigo = (() => {
   const deFabrica = (o) => o.peinado === DE_SEXO[o.sexo]; // nadie lo eligió: cambia con el sexo
 
   // ---------- Quién es ----------
-  const limpias = (o) => { const r = { ...Muneco.BASE }; for (const k in r) if (P[k] && o && Object.hasOwn(P[k], o[k])) r[k] = o[k]; return r; };
+  const limpias = (o) => { const r = { ...Muneco.BASE }; for (const k in r) if (P[k] && o && Object.hasOwn(P[k], o[k])) r[k] = o[k]; if (r.quien === "persona" && r.ropa === "nada") r.ropa = "hanfu"; return r; };
   const mio = () => { const m = N.e.muneco; return { o: limpias(m && m.o), h: m && m.h || "", p: m && m.p || "", hecho: !!m }; };
   function guardar(cambio) { const m = mio(); N.e.muneco = { o: m.o, h: m.h, p: m.p, ...cambio, t: Date.now() }; N.guardar({}); }
   const visto = () => N.e.ajustes.muneco !== false;
@@ -124,7 +124,7 @@ const Amigo = (() => {
     const abiertas = N.cien(), cerrada = (k, v) => !abiertas && Muneco.deCien(k, v) && mio().o[k] !== v;
     // Al elegir en el último grupo de una categoría se pasa sola a la siguiente, una vez por visita y nunca en la que se abrió a mano: volver a corregir algo no debe sacar a nadie de ahí.
     const quietas = new Set(); let salto = 0; parte = "quien";
-    const partes = () => PARTES.filter(([id]) => !(mio().o.quien !== "persona" && id === "pelo")), grupos = (id) => PARTES.find((x) => x[0] === id)[2].filter((k) => !(mio().o.quien !== "persona" && k === "piel"));
+    const partes = () => PARTES.filter(([id]) => !(mio().o.quien !== "persona" && id === "pelo")), grupos = (id) => PARTES.find((x) => x[0] === id)[2].filter((k) => !(mio().o.quien !== "persona" && k === "piel") && !(mio().o.ropa === "nada" && k === "color"));
     const otra = () => { const van = partes(), i = van.findIndex(([id]) => id === parte); return van[i + 1] || null; };
     const pasa = (id) => { clearTimeout(salto); parte = id; opciones("p-" + id); if (escena.getBoundingClientRect().top <= 0) scrollTo(0, 0); };
     const escena = el("div", { clase: "escena" }), menu = el("div", { clase: "menu-m", role: "group", "aria-label": "Qué cambiar" }), zona = el("div", { clase: "bloque" });
@@ -132,10 +132,10 @@ const Amigo = (() => {
       const m = mio(), c = CARAS[cara % CARAS.length], fs = FRASES[c], b = el("button", { type: "button", clase: "suyo", "aria-label": "Ver otra cara", al: () => { cara++; muestra(); } }, dibujo({ ...m.o, cara: c }, "Tu muñequito"));
       escena.replaceChildren(b, globo(fs[Math.floor(cara / CARAS.length) % fs.length]), el("p", { clase: "placa", "aria-live": "polite" }, m.h ? [el("b", { clase: "han", lang: "zh" }, m.h), " " + m.p] : "Sin nombre"));
     };
-    const pone = (k, v) => { const o = { ...mio().o, [k]: v }; if (k === "sexo" && deFabrica(mio().o)) o.peinado = DE_SEXO[v]; guardar({ o }); muestra(); opciones("m-" + k + "-" + v); clearTimeout(salto);
+    const pone = (k, v) => { const o = limpias({ ...mio().o, [k]: v }); if (k === "sexo" && deFabrica(mio().o)) o.peinado = DE_SEXO[v]; guardar({ o }); muestra(); opciones("m-" + k + "-" + v); clearTimeout(salto);
       const ks = grupos(parte), sig = otra(); if (k === ks[ks.length - 1] && sig && !quietas.has(parte)) { quietas.add(parte); salto = setTimeout(() => { if (zona.isConnected) pasa(sig[0]); }, SALTO); } };
     const grupo = (k) => {
-      const o = mio().o, vs = Object.keys(P[k]).filter((v) => !cerrada(k, v)), faltan = Object.keys(P[k]).length - vs.length, gota = !!COLOR[k];
+      const o = mio().o, todas = Object.keys(P[k]).filter((v) => !(k === "ropa" && v === "nada" && o.quien === "persona")), vs = todas.filter((v) => !cerrada(k, v)), faltan = todas.length - vs.length, gota = !!COLOR[k];
       return el("section", { clase: "bloque", estilo: "gap:8px" }, el("h2", {}, TITULO[k]), el("div", { clase: gota ? "gotas" : "piezas", role: "group", "aria-label": TITULO[k] }, vs.map((v, i) => {
         const b = el("button", { type: "button", id: "m-" + k + "-" + v, "aria-pressed": String(o[k] === v), al: () => pone(k, v) }, gota ? null : dibujo({ ...o, [k]: v, ...(k === "sexo" && deFabrica(o) ? { peinado: DE_SEXO[v] } : k === "quien" ? { cabeza: "nada", gafas: "nada" } : k === "peinado" && Muneco.TAPAN.has(o.cabeza) ? { cabeza: "nada" } : {}), cara: "contento" }, " ", CORTE[k]), gota ? null : P[k][v]);
         if (gota) { b.style.background = P[k][v]; b.setAttribute("aria-label", TITULO[k] + ": " + COLOR[k][Object.keys(P[k]).indexOf(v)]); } return b;

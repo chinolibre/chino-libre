@@ -2,7 +2,7 @@
 //   AnfitrionWeb        qué juez hay (solo el ligero) y cuánto pesa.
 //   claude.use          «downloads», para guardar la copia del progreso. La nube («db» y «user») solo existe si la web se armó con --servidor y hay sesión: es web/cuenta.js.
 //   sin conexión        registra sw.js, descarga todo si se pide y cambia de versión cuando nadie está practicando.
-//   pantalla de inicio  en iPhone hay que añadirla ANTES de empezar: lo practicado en Safari no pasa a la app añadida.
+//   pantalla de inicio  el muñequito pide un lugar: en Android y computador, al terminar la primera lección; en iPhone, después del registro, porque lo practicado en Safari no pasa a la app añadida.
 // Aquí no hay nada que envíe datos, y la política de conexiones de la página solo deja pedir sus propios archivos y, si hay servidor de cuentas, hablar con él.
 "use strict";
 (() => {
@@ -84,13 +84,69 @@
   const CALLA = "chino-web-inicio-no";
   function inicio() {
     if (puesta() || nota(CALLA) || !(IOS || AJENO)) return null;
-    // Con cuentas, en iPhone se ofrece después del registro y no antes de empezar: el correo lleva el progreso de un lado al otro. Dentro de otra app se dice siempre al llegar, porque ahí falla el micrófono.
-    const w = self.CuentaWeb, tarde = !!w && !AJENO; if (tarde && (nota(PASO) !== "ya" || !Nucleo.e.registro.length)) return null;
+    // Dentro de otra app se dice siempre al llegar, porque ahí falla el micrófono.
+    const w = self.CuentaWeb; if (w && !AJENO) return null; // con cuentas lo pide el muñequito: «Un lugar en el inicio», más abajo
     const nada = !Nucleo.e.registro.length, ya = boton(nada ? "Seguir aquí" : "Ahora no", () => { nota(CALLA, 1); s.remove(); if (!nota(PASO)) for (const x of document.querySelectorAll("#vista > [hidden]")) x.hidden = false; poner(); });
     const s = AJENO ? bloque("web-inicio", "Ábrela en " + (IOS ? "Safari" : "Chrome"), nodo("p", "La abriste dentro de otra app. Aquí el micrófono puede no funcionar y tu progreso puede perderse. Busca en el menú «Abrir en el navegador»."), fila(ya))
       : bloque("web-inicio", "Ponla en tu pantalla de inicio", nodo("p", nada ? "Hazlo antes de empezar: lo que practiques aquí no pasa después a la app de la pantalla de inicio" + (C.cuenta ? ", salvo que entres con tu correo en las dos." : ".") : "Safari puede borrar tu progreso si pasas siete días usándolo sin entrar aquí. En la pantalla de inicio eso no ocurre."),
-        nodo("p", (nada ? "" : w && w.dentro() ? "Al abrirla desde ahí, entra con tu correo y aparece lo que llevas. " : "Primero " + (w ? "regístrate o " : "") + "descarga una copia en Ajustes, porque la app añadida empieza de cero y allí la restauras. ") + "Toca Compartir, el cuadro con la flecha hacia arriba, y luego «Añadir a pantalla de inicio».", "suave"), fila(nada || w && w.dentro() ? null : boton("Ir a Ajustes", () => { location.hash = "ajustes"; }), ya));
+        nodo("p", (nada ? "" : "Primero descarga una copia en Ajustes, porque la app añadida empieza de cero y allí la restauras. ") + "Toca Compartir, el cuadro con la flecha hacia arriba, y luego «Añadir a pantalla de inicio».", "suave"), fila(nada ? null : boton("Ir a Ajustes", () => { location.hash = "ajustes"; }), ya));
     return s;
+  }
+
+  // ---------- Un lugar en el inicio ----------
+  // Dibujado y aprobado por el autor (1-1-2027): diseno/pantalla-inicio. Android y computador: al terminar la primera lección, a pantalla completa; quien no la hizo lo ve en Hoy, tras practicar.
+  // iPhone, iPad y Safari de Mac: en Hoy y ya con cuenta, porque la app añadida empieza vacía y el correo le lleva el progreso. Firefox no deja instalar y no se le ofrece nada.
+  // LUGAR: [cuántas veces dijo «Ahora no», cuándo]. Se pide otra vez desde el día siguiente, y ninguna más. En Ajustes queda siempre.
+  const LUGAR = "chino-web-lugar", MAC = !IOS && /Macintosh/.test(UA) && /Version\/(1[7-9]|[2-9]\d)[\d.]* Safari\//.test(UA), MANO = IOS || MAC, MOVIL = IOS || /Android/.test(UA);
+  const veces = () => { try { return JSON.parse(nota(LUGAR)) || [0, 0]; } catch (e) { return [0, 0]; } }, dijo = (n) => nota(LUGAR, JSON.stringify([n === undefined ? veces()[0] + 1 : n, Date.now()]));
+  const puede = () => !puesta() && !AJENO && !!self.CuentaWeb && (MANO ? CuentaWeb.dentro() : !!instalar);
+  const pide = () => { const [n, t] = veces(); return puede() && (!n || n === 1 && Nucleo.interno.diasEntre(t, Date.now()) > 0); };
+  const logo = (clase) => { const s = nodo("span", "", "logo-web " + (clase || "")); s.setAttribute("aria-hidden", "true"); for (const k of ["webkitMask", "mask"]) s.style[k] = "url(web/iconos/logo.svg) center/contain no-repeat"; return s; };
+  // true si quedó puesta. El navegador hace su propia pregunta y solo deja hacerla una vez por cada aviso suyo.
+  async function instala() { const i = instalar; if (!i) return false; instalar = null; try { await i.prompt(); const si = (await i.userChoice).outcome === "accepted"; if (si) dijo(9); else dijo(); return si; } catch (e) { dijo(); return false; } }
+  // Las apps de alrededor son cuadros sin nombre: lo que importa es el hueco.
+  function huecos(lleno) {
+    const d = nodo("div", "", "huecos" + (MOVIL ? "" : " en-fila")); d.setAttribute("aria-hidden", "true"); for (let i = 0; i < (MOVIL ? 10 : 5); i++) d.append(nodo("i"));
+    const m = nodo("div", "", "mio" + (lleno ? " puesto" : "")); m.append(logo()); d.append(m); return d;
+  }
+  function hoja(id, dibujo, titulo, xs, ...bs) {
+    const s = nodo("section", "", "sesion pide-lugar"), t = nodo("div", "", "tarjeta"), a = nodo("div", "", "abajo"), x = nodo("div", "", "dicho-l"); s.id = id; x.append(nodo("h1", titulo), ...xs); t.append(...[dibujo, x].filter(Boolean)); a.append(...bs); s.append(t, a); return s;
+  }
+  // Encima de p, que queda como estaba; al seguir se hace lo que se había tocado.
+  function pideLugar(p, sigue) {
+    const fin = () => { s.remove(); p.hidden = false; sigue(); };
+    const s = hoja("web-lugar", huecos(), "¿Me haces un lugar?", [nodo("p", MOVIL ? "En tu pantalla de inicio me abres con un toque, también sin conexión." : "Con tus otras apps me abres con un clic, también sin conexión.")],
+      boton(MOVIL ? "Ponerlo en mi inicio" : "Instalarlo aquí", async (ev) => { ev.currentTarget.disabled = true; if (!await instala()) return fin(); const ya = hoja("web-lugar", huecos(true), "Aquí me encuentras", [nodo("p", "Ahora, tus primeras palabras.")], boton("Aprender mis primeras palabras", () => { ya.remove(); p.hidden = false; sigue(); }, "fuerte")); s.replaceWith(ya); ya.querySelector("button").focus(); }, "fuerte"),
+      boton("Ahora no", () => { dijo(); fin(); }));
+    tapa(p, s);
+  }
+  // Cómo se pone a mano, donde el navegador no tiene botón.
+  const TRAZO = (d) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); for (const x of d) { const q = document.createElementNS("http://www.w3.org/2000/svg", "path"); q.setAttribute("d", x); s.append(q); } return s; };
+  function comoPonerla() {
+    const v = document.getElementById("vista"), p = v.firstElementChild; if (!p || document.getElementById("web-como")) return; const van = [...v.children].filter((x) => !x.hidden), ol = nodo("ol", "", "pasos-l");
+    const paso = (d, t, s) => { const li = nodo("li"), i = nodo("span", "", "cuadro"), x = nodo("div"); i.append(d); i.setAttribute("aria-hidden", "true"); x.append(nodo("b", t), ...(s ? [nodo("small", s)] : [])); li.append(i, x); ol.append(li); };
+    if (IOS) paso(TRAZO(["M12 3v12M8 6.500 12 3l4 3.500M7 10H5v11h14V10h-2"]), "Toca Compartir", "Si no lo ves, abre antes el menú de la página."); else paso(TRAZO(["M4 6h16M4 12h16M4 18h16"]), "Abre el menú Archivo", "Está arriba, en la barra de Safari.");
+    paso(TRAZO(["M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4ZM12 8.500v7M8.500 12h7"]), IOS ? "Elige «Añadir a pantalla de inicio»" : "Elige «Añadir al Dock»", IOS ? "En algunos iPhone dice «Agregar a inicio»." : ""); paso(logo(), "Toca «Añadir»", IOS ? "Deja encendido «Abrir como app web»." : "");
+    const s = hoja("web-como", null, IOS ? "Así me pones en tu inicio" : "Así me pones en tu Dock", [ol, nodo("p", "Al abrirme desde " + (IOS ? "el inicio" : "el Dock") + ", entra con tu correo y aparece lo que llevas.", "suave")], boton("Entendido", () => { s.remove(); for (const x of van) x.hidden = false; scrollTo(0, 0); }, "fuerte"));
+    for (const x of van) x.hidden = true; p.before(s); scrollTo(0, 0);
+  }
+  // Al terminar la primera lección, antes de la primera práctica. Solo donde el navegador instala con un botón.
+  function trasLeccion(v) {
+    const b = v.querySelector("#primeras-palabras"), r = b && b.closest(".primeros"); if (!b || b.dataset.lugar) return; b.dataset.lugar = 1;
+    b.parentNode.addEventListener("click", (ev) => { if (!ev.isTrusted || MANO || !ev.target.closest("#primeras-palabras") || !pide() || veces()[0]) return; ev.stopPropagation(); ev.preventDefault(); pideLugar(r, () => b.click()); }, true);
+  }
+  // En Hoy lo dice el muñequito en su globo, sin tapar «Practicar». Tiene prioridad sobre su propuesta del día, salvo la pregunta que ordena las palabras.
+  function enGlobo(p) {
+    const caja = p.querySelector("#amigo-hoy .dice"); if (!caja || caja.dataset.lugar || p.hidden || nota(PASO) !== "ya" || !Nucleo.e.registro.length || Examen.faltaMeta() || !pide()) return; caja.dataset.lugar = 1;
+    const dice = (t, ...bs) => { const g = nodo("p", t, "globo"); caja.replaceChildren(g, ...(bs.length ? [fila(...bs)] : [])); }, otra = () => Paginas.ver("hoy");
+    dice("¿Me haces un lugar " + (MAC ? "en tu Dock?" : MOVIL ? "en tu pantalla de inicio?" : "entre tus apps?"),
+      boton(MANO ? "Ver cómo" : MOVIL ? "Ponerlo" : "Instalarlo", async (ev) => { if (MANO) { dijo(); otra(); return comoPonerla(); } ev.currentTarget.disabled = true; if (await instala()) dice(MOVIL ? "Listo. En tu inicio me encuentras." : "Listo. Me encuentras con tus apps."); else otra(); }, "vamos"),
+      boton("Ahora no", () => { dijo(); otra(); }, "liga"));
+  }
+  // La primera vez desde el inicio, en iPhone o Mac: aquí no hay nada guardado, pero casi siempre hay cuenta.
+  function llegada(p) {
+    const w = self.CuentaWeb; if (!w || !MANO || !puesta() || w.dentro() || nota(PASO)) return false; const sigue = () => { nota(PASO, "practica"); s.remove(); Paginas.ver(Nucleo.e.registro.length ? "hoy" : "nivel"); };
+    const s = hoja("web-comienzo", logo("grande"), "Ya estoy aquí", [nodo("p", "Entra con tu correo y seguimos donde ibas.")], boton("Entrar con mi correo", () => w.entrar(sigue), "fuerte"), boton("Empezar de cero aquí", sigue)); s.classList.add("llega"); tapa(p, s); return true;
   }
 
   // ---------- Ajustes ----------
@@ -105,7 +161,7 @@
     if (w) zona.before(w.bloque());
     const s = w ? bloque("web-ajustes", "En este navegador") : bloque("web-ajustes", "Tu progreso en este navegador", nodo("p", "Vive solo aquí: nadie más puede verlo. Si borras los datos del navegador, se pierde. Descarga una copia de vez en cuando, con el botón de más abajo.", "suave"));
     if (si) zona.after(s); else zona.replaceWith(s); const n = nodo("h2", "Sin conexión"), lugar = nodo("div"); s.append(n, lugar);
-    if (instalar && !puesta()) s.append(fila(boton("Instalar en este dispositivo", async (ev) => { ev.currentTarget.disabled = true; const i = instalar; instalar = null; await i.prompt(); })));
+    if (puede()) s.append(fila(boton(MAC ? "Ponerla en el Dock" : MOVIL ? "Ponerla en la pantalla de inicio" : "Instalar en este dispositivo", async (ev) => { if (MANO) return comoPonerla(); ev.currentTarget.disabled = true; await instala(); })));
     const pie = nodo("p", "", "chico suave"); pie.append(enlace("Política de privacidad", "privacidad.html"), " · ", boton("Licencias", licencias, "liga"), ...(C.codigo ? [" · ", enlace("Código abierto", C.codigo)] : []), ...(C.contribuir ? [" · ", enlace("Contribuir", "../contribuir/")] : []), ...(C.mesa ? [" · ", enlace("Mesa de escucha", (C.portada ? "../" : "") + "escucha/")] : []), " · Versión " + C.version); s.append(pie);
     lugar.replaceWith(await sinConexion());
   }
@@ -121,6 +177,7 @@
     const pregunta = () => { if (p.classList.contains("portada") && Examen.toca()) Paginas.ver("nivel"); }; // también si vuelve sin haberla contestado
     if (paso === "practica") return pregunta();
     if (e.registro.length || e.muneco || e.metas || e.examen || e.primeros) return nota(PASO, "ya");
+    if (llegada(p)) return;
     if (C.portada) { nota(PASO, "practica"); return pregunta(); }
     const s = nodo("section", "", "sesion examen"), t = nodo("div", "", "tarjeta"), a = nodo("div", "", "abajo"); s.id = "web-comienzo";
     t.append(Amigo.dice("你好！ Aprendamos chino."), nodo("h1", "Esto es Chino libre"), nodo("p", "Vas a escuchar, decir, leer y escribir chino en ratos cortos. La app te corrige la pronunciación y te repasa cada palabra antes de que se te olvide. Es gratis y para personas mayores de edad."));
@@ -155,6 +212,7 @@
       const g = v.querySelector(".taller .globo"); if (g) g.textContent = "Desde hoy te acompaño. ¿Cómo quieres que sea?";
       v.querySelector(".taller").append(d); const x = document.getElementById("a-listo"); if (x) x.style.display = "none";
     }
+    trasLeccion(v);
     const hay = (id) => document.getElementById(id); // una cosa a la vez: dentro de otra app, primero dónde abrirla
     if (p && !hay("web-inicio") && !hay("web-comienzo") && !hay("cuenta-registro")) { const i = inicio(); if (i) { const d = nodo("div", "", "cuerpo"); d.append(i); AJENO || !self.CuentaWeb ? p.before(d) : p.after(d); if (!nota(PASO) && !Nucleo.e.registro.length) p.hidden = true; } }
     if (p && !hay("web-inicio")) { comienzo(p); if (p.isConnected && !p.hidden) conCuenta(p); }
@@ -163,7 +221,8 @@
     if (self.CuentaWeb && !hay("web-comienzo")) {
       registro(v, p);
       if (p && !hay("web-tareas")) { const t = CuentaWeb.tareas(), m = t && p.querySelector(".arranque .mas"); if (m) m.after(t); } // antes de pintar y sin preguntar al servidor: Hoy no se mueve
-      if (p && !p.hidden && !hay("cuenta-aviso")) { const a = CuentaWeb.aviso(); if (a) { const d = nodo("div", "", "cuerpo"); d.append(a); CuentaWeb.vencida() ? p.before(d) : p.after(d); } } // una sesión cerrada se dice antes que nada
+      if (p && !p.hidden && !hay("cuenta-aviso")) { const a = CuentaWeb.aviso(); if (a) { const d = nodo("div", "", "cuerpo"); d.append(a); CuentaWeb.vencida() ? p.before(d) : p.after(d); } }
+      if (p && !hay("cuenta-registro")) enGlobo(p); // una sesión cerrada se dice antes que nada
     }
     versiones();
   }
