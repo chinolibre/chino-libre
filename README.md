@@ -26,7 +26,7 @@ Cambia un archivo, guarda y recarga.
 
 ## Qué no está
 
-- **El juez de pronunciación.** Falta aclarar si los datos con que se entrenó permiten repartirlo. Sin él, la app avisa que va sin la parte hablada y sigue con lo demás.
+- **El juez de pronunciación.** Falta aclarar si los datos con que se entrenó permiten repartirlo. En su lugar, `web/ver.py` pone respuestas inventadas para revisar esa pantalla: una franja amarilla lo dice y deja elegir cuál ver. Tu voz no se analiza.
 - **Las cuentas, el servidor y la Mesa de escucha.** «Iniciar sesión» abre la app sin pedir nada, y los enlaces a la Mesa y a la política de privacidad muestran un aviso.
 - **La app de Android.** Se pone al día cuando termine el diseño.
 

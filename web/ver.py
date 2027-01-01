@@ -3,7 +3,7 @@
 
   python3 web/ver.py [puerto]      la presentación en http://localhost:8000/ y la app en http://localhost:8000/app/
 
-Solo atiende a este computador. Va sin cuentas ni Mesa de escucha y, si no están los archivos del juez de pronunciación, la app lo dice y sigue con lo demás: escuchar, leer, significado y escribir.
+Solo atiende a este computador. Va sin cuentas ni Mesa de escucha. Si no está el juez de pronunciación, contesta ejemplo-juez.js: respuestas inventadas, con una franja amarilla que lo dice y deja elegir cuál ver.
 No es la página que se publica: esa la arma web/armar.py, con sus reglas de seguridad.
 """
 import json, re, sys
@@ -24,7 +24,7 @@ def contribuir():
     h = sin_notas((PORTADA / "contribuir.html").read_text("utf-8")); h = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>\n', "", h)
     return re.sub(r" *<(li|p) data-codigo>.*?</\1>\n", "", h, flags=re.S).replace("__AVISO_MESA__", ' <a href="../privacidad.html">Leer la política de privacidad</a>')
 def la_app():
-    h = (APP / "index.html").read_text("utf-8"); return h.replace("<body>", '<body>\n<script src="web/anfitrion-web.js"></script>', 1)
+    h = (APP / "index.html").read_text("utf-8"); return h.replace("<body>", '<body>\n<script src="web/anfitrion-web.js"></script>' + ("" if (APP / "pronunciacion/grande/juez-worker.js").exists() else '\n<script src="web/ejemplo-juez.js"></script>'), 1)
 def silaba(k): # las dos de la presentación salen de los paquetes de voz
     n, i, l, *_ = json.loads((APP / "datos/voces.json").read_text("utf-8"))[k]; return (APP / f"datos/voces/{n}.bin").read_bytes()[i:i + l]
 
@@ -43,6 +43,7 @@ class Pagina(SimpleHTTPRequestHandler):
             if r in ("/contribuir/", "/contribuir/index.html"): return self.da(contribuir())
             if r in ("/app/", "/app/index.html"): return self.da(la_app())
             if r == "/app/web/anfitrion-web.js": return self.da((AQUI / "anfitrion-web.js").read_text("utf-8").replace("__CONFIG__", json.dumps(AJUSTES, ensure_ascii=False)), "text/javascript; charset=utf-8")
+            if r == "/app/web/ejemplo-juez.js": return self.da((AQUI / "ejemplo-juez.js").read_text("utf-8"), "text/javascript; charset=utf-8")
             if r in ("/wen3.mp3", "/wen4.mp3"): return self.da(silaba(r[1:5]), "audio/mpeg")
         except FileNotFoundError as e: return self.da(f"falta {e.filename}: ¿corriste herramientas/pesados.py traer?", "text/plain; charset=utf-8", 404)
         if r.endswith("privacidad.html") or r.startswith("/escucha/"): return self.da(FALTA)
