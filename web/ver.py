@@ -44,6 +44,8 @@ class Pagina(SimpleHTTPRequestHandler):
             if r in ("/app/", "/app/index.html"): return self.da(la_app())
             if r == "/app/web/anfitrion-web.js": return self.da((AQUI / "anfitrion-web.js").read_text("utf-8").replace("__CONFIG__", json.dumps(AJUSTES, ensure_ascii=False)), "text/javascript; charset=utf-8")
             if r == "/app/web/ejemplo-juez.js": return self.da((AQUI / "ejemplo-juez.js").read_text("utf-8"), "text/javascript; charset=utf-8")
+            if r == "/entrada.js": return self.da(re.sub(r"  // A quien se queda leyendo.*?\n.*?__ADELANTA__.*?\n\n?", "", (PORTADA / "entrada.js").read_text("utf-8")), "text/javascript; charset=utf-8") # en local no hace falta adelantar nada
+            if r == "/sw.js": return self.send_error(404) # ni dejar en localhost un servicio sin conexión
             if r in ("/wen3.mp3", "/wen4.mp3"): return self.da(silaba(r[1:5]), "audio/mpeg")
         except FileNotFoundError as e: return self.da(f"falta {e.filename}: ¿corriste herramientas/pesados.py traer?", "text/plain; charset=utf-8", 404)
         if r.endswith("privacidad.html") or r.startswith("/escucha/"): return self.da(FALTA)

@@ -38,9 +38,12 @@
   function versiones() { if (!libre()) return; if (cambiar) return location.reload(); if (habia && reg && reg.waiting) reg.waiting.postMessage("ya"); }
   if (sw) {
     sw.addEventListener("controllerchange", () => { if (habia) { cambiar = true; versiones(); } });
-    addEventListener("load", () => sw.register("sw.js", { updateViaCache: "none" }).then((r) => {
+    // Al instalarse se trae toda la app. Espera a que se vea la primera pantalla, para no quitarle la red a lo que esa pantalla necesita.
+    const visto = new Promise((si) => addEventListener("load", () => { const v = document.getElementById("vista"), hay = () => v.querySelector(":scope > :not(p)"); if (hay()) return si(); const o = new MutationObserver(() => { if (hay()) { o.disconnect(); si(); } }); o.observe(v, { childList: true }); setTimeout(si, 30000); }));
+    visto.then(() => sw.register("sw.js", { updateViaCache: "none" }).then((r) => {
       reg = r; r.addEventListener("updatefound", () => { const w = r.installing; w.addEventListener("statechange", () => { if (w.state === "installed") versiones(); }); }); versiones();
     }).catch((e) => console.warn("sin conexión no disponible: " + e.message)));
+    if (C.portada) visto.then(() => sw.register("../sw.js", { updateViaCache: "none" })).catch(() => {}); // para que la dirección principal también abra sin conexión
     document.addEventListener("visibilitychange", () => { if (!document.hidden && reg) { reg.update().catch(() => {}); versiones(); } });
   }
   // El servidor pide una página más nueva que esta: se trae, se activa y se recarga, esté donde esté quien la usa. Lo practicado ya está guardado.
@@ -81,10 +84,12 @@
   const CALLA = "chino-web-inicio-no";
   function inicio() {
     if (puesta() || nota(CALLA) || !(IOS || AJENO)) return null;
+    // Con cuentas, en iPhone se ofrece después del registro y no antes de empezar: el correo lleva el progreso de un lado al otro. Dentro de otra app se dice siempre al llegar, porque ahí falla el micrófono.
+    const w = self.CuentaWeb, tarde = !!w && !AJENO; if (tarde && (nota(PASO) !== "ya" || !Nucleo.e.registro.length)) return null;
     const nada = !Nucleo.e.registro.length, ya = boton(nada ? "Seguir aquí" : "Ahora no", () => { nota(CALLA, 1); s.remove(); if (!nota(PASO)) for (const x of document.querySelectorAll("#vista > [hidden]")) x.hidden = false; poner(); });
     const s = AJENO ? bloque("web-inicio", "Ábrela en " + (IOS ? "Safari" : "Chrome"), nodo("p", "La abriste dentro de otra app. Aquí el micrófono puede no funcionar y tu progreso puede perderse. Busca en el menú «Abrir en el navegador»."), fila(ya))
       : bloque("web-inicio", "Ponla en tu pantalla de inicio", nodo("p", nada ? "Hazlo antes de empezar: lo que practiques aquí no pasa después a la app de la pantalla de inicio" + (C.cuenta ? ", salvo que entres con tu correo en las dos." : ".") : "Safari puede borrar tu progreso si pasas siete días usándolo sin entrar aquí. En la pantalla de inicio eso no ocurre."),
-        nodo("p", (nada ? "" : "Primero descarga una copia en Ajustes, porque la app añadida empieza de cero y allí la restauras. ") + "Toca Compartir, el cuadro con la flecha hacia arriba, y luego «Añadir a pantalla de inicio».", "suave"), fila(nada ? null : boton("Ir a Ajustes", () => { location.hash = "ajustes"; }), ya));
+        nodo("p", (nada ? "" : w && w.dentro() ? "Al abrirla desde ahí, entra con tu correo y aparece lo que llevas. " : "Primero " + (w ? "regístrate o " : "") + "descarga una copia en Ajustes, porque la app añadida empieza de cero y allí la restauras. ") + "Toca Compartir, el cuadro con la flecha hacia arriba, y luego «Añadir a pantalla de inicio».", "suave"), fila(nada || w && w.dentro() ? null : boton("Ir a Ajustes", () => { location.hash = "ajustes"; }), ya));
     return s;
   }
 
@@ -150,8 +155,8 @@
       const g = v.querySelector(".taller .globo"); if (g) g.textContent = "Desde hoy te acompaño. ¿Cómo quieres que sea?";
       v.querySelector(".taller").append(d); const x = document.getElementById("a-listo"); if (x) x.style.display = "none";
     }
-    const hay = (id) => document.getElementById(id); // una cosa a la vez: en iPhone, primero dónde ponerla
-    if (p && !hay("web-inicio") && !hay("web-comienzo") && !hay("cuenta-registro")) { const i = inicio(); if (i) { const d = nodo("div", "", "cuerpo"); d.append(i); p.before(d); if (!nota(PASO) && !Nucleo.e.registro.length) p.hidden = true; } }
+    const hay = (id) => document.getElementById(id); // una cosa a la vez: dentro de otra app, primero dónde abrirla
+    if (p && !hay("web-inicio") && !hay("web-comienzo") && !hay("cuenta-registro")) { const i = inicio(); if (i) { const d = nodo("div", "", "cuerpo"); d.append(i); AJENO || !self.CuentaWeb ? p.before(d) : p.after(d); if (!nota(PASO) && !Nucleo.e.registro.length) p.hidden = true; } }
     if (p && !hay("web-inicio")) { comienzo(p); if (p.isConnected && !p.hidden) conCuenta(p); }
     if (p && !p.isConnected) return; // el comienzo cambió de pantalla: esto corre otra vez con la nueva
     if (!hay("web-comienzo") && muneco(v, p)) return;

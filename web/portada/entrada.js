@@ -1,5 +1,8 @@
 "use strict";
 {
+  // A quien se queda leyendo se le van trayendo los archivos de la app, sin prisa, para que «Empezar» abra enseguida. armar.py escribe cuáles. No se hace si el navegador pide ahorrar datos.
+  addEventListener("load", () => setTimeout(() => { if ((navigator.connection || {}).saveData) return; for (const r of "__ADELANTA__".split(" ")) { const l = document.createElement("link"); l.rel = "prefetch"; if (/json$/.test(r)) l.crossOrigin = ""; l.href = "app/" + r; document.head.append(l); } }, 2500));
+
   const $ = (x) => document.querySelector(x), quieta = () => matchMedia("(prefers-reduced-motion:reduce)").matches || document.documentElement.hasAttribute("data-quieta");
 
   // 1. El tono se oye, se dibuja y se ve en las orejas: suben y bajan con la altura de la voz.
